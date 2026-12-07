@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B6B7A"/><stop offset="1" stop-color="#2E3742"/></linearGradient>
+  <radialGradient id="l" cx="0.35" cy="0.3" r="0.7"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="400" height="400" fill="url(#bg)"/>
+<rect width="400" height="400" fill="url(#l)"/>
+<circle cx="200" cy="165" r="70" fill="#1A1C20" opacity="0.85"/>
+<path d="M60 400 C 70 290, 140 250, 200 250 C 260 250, 330 290, 340 400 Z" fill="#1A1C20" opacity="0.85"/>
+<text x="200" y="385" text-anchor="middle" font-family="monospace" font-size="22" fill="#ffffff" opacity="0.5">SUSPECT A</text>
+</svg>

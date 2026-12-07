@@ -1,0 +1,101 @@
+{
+  "enabledPlugins": {
+    "video@mcp-video-analyzer": true,
+    "claude-video-vision@claude-video-vision": true,
+    "watch@claude-video": true,
+    "earshot@earshot": true,
+    "hyperframes@hyperframes": true,
+    "animation-skills@claude-animation-skills": true,
+    "ae-editable-project@claude-after-effects-skill": true,
+    "brief2mp4@brief2mp4": true,
+    "brief2motion@brief2mp4": true,
+    "premiere-pro@premiere-pro-mcp": true,
+    "davinci-resolve-mcp@davinci-resolve-mcp": true,
+    "descript@descript": true,
+    "ffmpeg-skill@ffmpeg-skill": true,
+    "comfy@comfyui-mcp": true
+  },
+  "extraKnownMarketplaces": {
+    "mcp-video-analyzer": {
+      "source": {
+        "source": "github",
+        "repo": "guimatheus92/mcp-video-analyzer"
+      }
+    },
+    "claude-video-vision": {
+      "source": {
+        "source": "github",
+        "repo": "jordanrendric/claude-video-vision"
+      }
+    },
+    "claude-video": {
+      "source": {
+        "source": "github",
+        "repo": "bradautomates/claude-video"
+      }
+    },
+    "earshot": {
+      "source": {
+        "source": "github",
+        "repo": "Leonxlnx/earshot"
+      }
+    },
+    "hyperframes": {
+      "source": {
+        "source": "github",
+        "repo": "heygen-com/hyperframes"
+      }
+    },
+    "claude-animation-skills": {
+      "source": {
+        "source": "github",
+        "repo": "artemnovitckii/claude-animation-skills"
+      }
+    },
+    "claude-after-effects-skill": {
+      "source": {
+        "source": "github",
+        "repo": "AnmolChandiok/claude-after-effects-skill"
+      }
+    },
+    "brief2mp4": {
+      "source": {
+        "source": "github",
+        "repo": "qualixar/brief2mp4"
+      }
+    },
+    "premiere-pro-mcp": {
+      "source": {
+        "source": "github",
+        "repo": "leancoderkavy/premiere-pro-mcp"
+      }
+    },
+    "davinci-resolve-mcp": {
+      "source": {
+        "source": "github",
+        "repo": "samuelgursky/davinci-resolve-mcp"
+      }
+    },
+    "descript": {
+      "source": {
+        "source": "github",
+        "repo": "descriptinc/descript-mcp"
+      }
+    },
+    "ffmpeg-skill": {
+      "source": {
+        "source": "github",
+        "repo": "kajisho5/ffmpeg-skill",
+        "sparsePaths": [
+          ".claude-plugin"
+        ]
+      }
+    },
+    "comfyui-mcp": {
+      "source": {
+        "source": "github",
+        "repo": "artokun/comfyui-mcp"
+      }
+    }
+  }
+}

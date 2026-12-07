@@ -1,0 +1,51 @@
+{
+  "mcpServers": {
+    "claudetube": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "claudetube[mcp]",
+        "claudetube-mcp"
+      ],
+      "env": {}
+    },
+    "remocn": {
+      "type": "http",
+      "url": "https://remocn.dev/mcp"
+    },
+    "scenario": {
+      "type": "http",
+      "url": "https://mcp.scenario.com/mcp"
+    },
+    "invideo": {
+      "type": "http",
+      "url": "https://mcp.invideo.io/mcp"
+    },
+    "comfyui-docker": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--pull",
+        "always",
+        "-e",
+        "COMFYUI_URL=http://host.docker.internal:8000",
+        "ghcr.io/shawnrushefsky/comfyui-mcp:latest"
+      ],
+      "env": {}
+    },
+    "fcpxml": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "fcp-mcp-server"
+      ],
+      "env": {
+        "FCP_PROJECTS_DIR": "${HOME}/Movies"
+      }
+    }
+  }
+}

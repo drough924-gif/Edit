@@ -7,6 +7,58 @@ This is a cleaned-up, deduplicated version of the "Claude Video & Animation Mast
 - Commands starting with `/plugin` are typed **inside Claude Code**. Everything else runs in a terminal.
 - Plugins and skills run third-party code on your machine, so read a repo before you install it.
 
+## ✅ Installed in this repo
+
+Everything below is installed **at project level**. Open Claude Code in this folder and the tools load, whether that's a cloud session or a clone on your own computer.
+
+| What | Where it lives | Count |
+|---|---|---|
+| Claude Code plugins | `.claude/settings.json` (enabled plugins + their marketplaces) | 14 (13 + Brief2MP4's `brief2motion` dependency) |
+| Skills | `.claude/skills/` (tracked in `skills-lock.json`) | 262 |
+| MCP servers | `.mcp.json`, plus the MCP servers bundled in the plugins | 6 (+ 8 from plugins) |
+| Standalone apps | `tools/` (git submodules) | 6 |
+
+**Plugins:** MCP Video Analyzer, Claude Video Vision, Claude Video (`/watch`), Earshot, HyperFrames, Claude Animation Skills, After Effects, Brief2MP4, Premiere Pro MCP, DaVinci Resolve MCP (Studio), Descript, FFmpeg Self-Checking, ComfyUI (artokun).
+
+**Skills:** Remotion (14), Claude Remotion Skill, Remocn (5), HyperFrames Community (8), Manim (3), Lottie, Reanimate, Blender (3), Three.js (13), Resolve Claude Skills by ChaiWithJai (11), Resolve first-pass editor by appariciojunior (12), Talking-Head Auto-Editor, Video Editing Effects, Scenario Labs (185), Take One, Video Studio, Explainroo.
+
+**MCP servers in `.mcp.json`:** `claudetube`, `fcpxml` (Final Cut Pro via FCPXML), `remocn`, `scenario`, `invideo`, `comfyui-docker`.
+
+**Standalone apps in `tools/`:** OpenMontage, Agent Video Toolkit, SpliceKit (Final Cut Pro), DaVinci Resolve MCP (Free), CapCut/OpenCut MCP, SAM 2.
+
+### Using it on your computer
+
+```bash
+git clone --recursive https://github.com/drough924-gif/Edit.git
+cd Edit
+claude
+```
+When Claude Code opens, it asks you to **trust the folder**, **install the plugins** from their marketplaces and **approve the MCP servers**. Say yes to each. Descript, InVideo, Scenario and Remocn then ask you to sign in the first time you use them (run `/mcp`).
+
+Common requirements: **Node 22+, ffmpeg, Python 3.10+ and [uv](https://docs.astral.sh/uv/)**. Docker is only needed for `comfyui-docker`.
+
+### Tools that need extra steps on your own computer
+
+These drive desktop apps or are full apps of their own, so they can't run in a cloud session:
+
+- **Premiere Pro / DaVinci Resolve (Studio) / Final Cut Pro (`fcpxml`)**: the app has to be installed and open. `fcpxml` reads projects from `~/Movies`.
+- **SpliceKit** (`tools/SpliceKit`, macOS only): follow its README. It patches a *copy* of Final Cut Pro.
+- **DaVinci Resolve MCP, Free** (`tools/davinci-resolve-mcp-free`): run `pip install -r requirements.txt` in that folder, then:
+  `claude mcp add davinci-resolve-free -- python tools/davinci-resolve-mcp-free/src/resolve_mcp_bridge.py`
+- **CapCut / OpenCut MCP** (`tools/capcut-opencut-mcp`): run `npm install && npm run build`, then its installer (see its `docs/GETTING-STARTED.md`).
+- **OpenMontage** (`tools/OpenMontage`): `cd tools/OpenMontage && make setup`, then run `claude` inside that folder.
+- **Agent Video Toolkit** (`tools/agent-video-toolkit`): `cd tools/agent-video-toolkit && uv sync`, run `claude` there, then `/setup` and `/video`.
+- **SAM 2** (`tools/sam2`): `pip install -e tools/sam2`, then download the checkpoints (see its README).
+
+### Notes from the install
+
+- **Security scan:** the skills installer runs a scan (Snyk) on each skill. Most got MEDIUM warnings. **Video Editing Effects** got **CRITICAL**, and the cause is one line in `scripts/fx.py`: it runs an optional `fx_private.py` file if one sits next to it. That file isn't shipped (the repo's `.gitignore` excludes it), so nothing extra runs. I kept the skill installed.
+- **Scenario Labs installed 185 skills**, far more than the "23" in the original list. Together with the rest that makes 262 skills, which is a lot for Claude Code to list in every session. Remove any you don't need with `npx skills remove <name>`.
+- **HyperFrames:** the installer warned about Git LFS files, but they're only test fixtures. The plugin itself is fine.
+- **Not installed:** Melvynx, Meta Edits and the Motion Graphics + Raw Footage Hybrid skill (no repo found; see [Could not verify](#could-not-verify)).
+
+---
+
 **Contents:** [1. Watch & hear](#1-watch-hear--track-claudes-eyes--ears) · [2. 2D & motion graphics](#2-2d-animation-motion-graphics--cloning) · [3. 3D](#3-3d-scenes--rendering) · [4. Pro editing apps](#4-pro-editing-apps) · [5. Auto-editing & effects](#5-local-auto-editing--effects) · [6. AI generation & pipelines](#6-ai-generation--full-pipelines) · [7. Directory](#7-directory) · [Not found](#could-not-verify) · [Tips](#before-you-install)
 
 ---

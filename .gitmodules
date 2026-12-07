@@ -1,0 +1,18 @@
+[submodule "tools/OpenMontage"]
+	path = tools/OpenMontage
+	url = https://github.com/calesthio/OpenMontage.git
+[submodule "tools/agent-video-toolkit"]
+	path = tools/agent-video-toolkit
+	url = https://github.com/digitalsamba/agent-video-toolkit.git
+[submodule "tools/SpliceKit"]
+	path = tools/SpliceKit
+	url = https://github.com/elliotttate/SpliceKit.git
+[submodule "tools/davinci-resolve-mcp-free"]
+	path = tools/davinci-resolve-mcp-free
+	url = https://github.com/hiteshK03/davinci-resolve-mcp.git
+[submodule "tools/capcut-opencut-mcp"]
+	path = tools/capcut-opencut-mcp
+	url = https://github.com/AISEO-VirtualabDigital/mcp-video-editor.git
+[submodule "tools/sam2"]
+	path = tools/sam2
+	url = https://github.com/facebookresearch/sam2.git

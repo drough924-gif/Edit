@@ -1,0 +1,117 @@
+<template>
+  <style>
+
+#scene-root { position: absolute; inset: 0; overflow: hidden; background: #060504; }
+#room { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 45% at 50% 42%, #2a1f16 0%, #120d09 55%, #060504 100%); }
+#view { position: absolute; inset: 0; perspective: 2112px; perspective-origin: 50% 40%; }
+#cam { position: absolute; left: 0; top: 0; width: 1400px; height: 1000px; transform-origin: 0 0; transform-style: preserve-3d; }
+#corkboard { position: absolute; left: 0; top: 0; width: 1400px; height: 1000px; border-radius: 6px;
+  background-color: #8A6A48; background-image: url(assets/cork.svg); background-size: 400px 400px;
+  box-shadow: 0 0 0 26px #3B2A1C, 0 0 0 29px #1a120b, 0 60px 120px rgba(0,0,0,.75); }
+#pool { position: absolute; inset: -26px; pointer-events: none;
+  background: radial-gradient(ellipse 55% 60% at 50% 45%, rgba(255,230,190,.16) 0%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+.paper { position: absolute; background-color: #EFE8D8; background-image: url(assets/paper.svg); background-size: 300px 300px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.45); padding: 46px 44px; color: #2A2622; font-family: monospace; }
+.paper h1 { font-size: 46px; letter-spacing: .06em; font-weight: 400; border-bottom: 3px solid #2A2622; padding-bottom: 14px; margin-bottom: 30px; }
+.ln { font-size: 29px; line-height: 1.85; white-space: nowrap; }
+.pola { position: absolute; background: #F4F1EA; padding: 16px 16px 0; box-shadow: 0 12px 26px rgba(0,0,0,.5); }
+.pola .ph { width: 100%; height: 74%; background-size: cover; background-position: center; }
+.pola .cap { font-family: cursive; font-size: 30px; color: #222; text-align: center; padding-top: 14px; }
+.sticky { position: absolute; background: #E9D27A; box-shadow: 0 10px 18px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center;
+  font-family: cursive; font-size: 64px; color: #2b2210; transform-origin: 50% 0; }
+.pin { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a80 0%, #C9302C 45%, #5a0f0c 100%);
+  box-shadow: 3px 5px 6px rgba(0,0,0,.55); }
+#strings, #marks { position: absolute; left: 0; top: 0; overflow: visible; }
+.str { fill: none; stroke: #B3201C; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 1.2; stroke-dashoffset: 1.1; }
+.mark { fill: none; stroke: #D21F1F; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.2; stroke-dashoffset: 1.1; opacity: .92; }
+#spot { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 38% at 50% 40%, rgba(255,226,180,0.34) 0%, rgba(0,0,0,0) 60%),
+              radial-gradient(ellipse 90% 70% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.8) 100%); mix-blend-mode: normal; }
+  </style>
+  <div id="scene-root" data-composition-id="scene" data-width="1080" data-height="1920" data-layout-allow-overflow>
+    <div id="room"></div>
+    <div id="view">
+      <div id="cam">
+        <div id="corkboard"></div>
+        <div class="paper" id="casefile" style="left:110px;top:110px;width:520px;height:680px;transform:rotate(-2.0deg)">
+          <h1>CASE FILE 07</h1>
+        <div class="ln" id="ln0">Subject: PLACEHOLDER</div>
+        <div class="ln" id="ln1">Last seen: 21:40, PIER 4</div>
+        <div class="ln" id="ln2">Witness: NONE</div>
+        <div class="ln" id="ln3">Status: OPEN</div>
+        <div class="ln" id="ln4">Notes: check the photos</div>
+        </div>
+      <div class="pola" id="photo-a" style="left:790px;top:120px;width:300px;height:360px;transform:rotate(4deg);"><div class="ph" style="background-image:url(assets/photo-a.svg)"></div><div class="cap">SUSPECT A</div></div>
+      <div class="pola" id="photo-b" style="left:900px;top:540px;width:290px;height:350px;"><div class="ph" style="background-image:url(assets/photo-b.svg)"></div><div class="cap">SUSPECT B</div></div>
+        <div class="sticky" id="note" style="left:500px;top:760px;width:230px;height:200px">WHO?</div>
+        <svg id="strings" width="1400" height="1000" viewBox="0 0 1400 1000">
+        <path class="str" id="str0" pathLength="1" d="M 370 128 Q 655 166 940 136"/>
+        <path class="str" id="str1" pathLength="1" d="M 940 136 Q 992 364 1045 556"/>
+        <path class="str" id="str2" pathLength="1" d="M 370 128 Q 492 468 615 772"/>
+        <path class="str" id="str3" pathLength="1" d="M 615 772 Q 830 690 1045 556"/>
+        <path class="str" id="str4" pathLength="1" d="M 160 760 Q 388 793 615 772"/>
+        </svg>
+        <svg id="marks" width="1400" height="1000" viewBox="0 0 1400 1000">
+        <path class="mark" id="mark" pathLength="1" d="M 1009 512 C 1207 496, 1239 877, 1054 918 C 865 928, 847 563, 1036 516 C 1135 508, 1180 542, 1198 593"/>
+        </svg>
+      <div class="pin" style="left:359px;top:117px"></div>
+      <div class="pin" style="left:929px;top:125px"></div>
+      <div class="pin" style="left:1034px;top:545px"></div>
+      <div class="pin" style="left:604px;top:761px"></div>
+      <div class="pin" style="left:149px;top:749px"></div>
+        <div id="pool"></div>
+      </div>
+    </div>
+    <div id="spot"></div>
+  </div>
+  <script>
+    (function () {
+      const W = 1080, H = 1920, DUR = 4.0;
+      const KEYS = [{"t": 0.0, "cx": 700, "cy": 520, "s": 0.66, "rx": 30, "rz": -7}, {"t": 1.1, "cx": 400, "cy": 420, "s": 1.45, "rx": 22, "rz": -3, "ease": "power2.inOut"}, {"t": 2.7, "cx": 1010, "cy": 640, "s": 1.55, "rx": 20, "rz": 2, "ease": "sine.inOut"}, {"t": 4.0, "cx": 700, "cy": 520, "s": 0.82, "rx": 27, "rz": -5, "ease": "power2.inOut"}];
+      const STRINGS = [[0, 1, 1.45], [1, 2, 1.75], [0, 3, 2.05], [3, 2, 2.35], [4, 3, 2.6]];
+      const DROPS = [{"id": "photo-b", "x": 900, "y": 540, "w": 290, "h": 350, "rot": -5, "label": "SUSPECT B", "tint": ["#7A5B52", "#3C2A26"], "enter": 1.25}];
+      const camEl = document.querySelector("#cam");
+      const cam = Object.assign({}, KEYS[0]);
+      // camera = translate to screen centre, tilt, roll, zoom, then move the look-at point to the origin
+      const applyCam = () => {
+        camEl.style.transform = `translate(${W / 2}px, ${H / 2}px) rotateX(${cam.rx}deg) rotateZ(${cam.rz}deg) scale(${cam.s}) translate(${-cam.cx}px, ${-cam.cy}px)`;
+      };
+      applyCam();
+
+      const tl = gsap.timeline({ paused: true, onUpdate: applyCam });
+      for (let i = 1; i < KEYS.length; i++) {
+        const k = KEYS[i], p = KEYS[i - 1];
+        tl.to(cam, { cx: k.cx, cy: k.cy, s: k.s, rx: k.rx, rz: k.rz, duration: k.t - p.t, ease: k.ease || "power2.inOut", onUpdate: applyCam }, p.t);
+      }
+
+      // typed lines: reveal left to right in character steps
+      document.querySelectorAll("#casefile .ln").forEach((el, i) => {
+        const n = Math.max(el.textContent.length, 1);
+        tl.fromTo(el, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.32, ease: `steps(${n})` },
+          0.35 + i * 0.32);
+      });
+
+      // polaroids that drop in: fromTo with the FULL transform (rotation + scale), never a partial tween
+      DROPS.forEach((p) => {
+        tl.fromTo("#" + p.id, { opacity: 0, y: -60, rotation: p.rot - 10, scale: 1.18 },
+          { opacity: 1, y: 0, rotation: p.rot, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, p.enter);
+      });
+
+      // sticky note slaps on: rotation and scaleY in one tween
+      tl.fromTo("#note", { opacity: 0, rotation: 7 - 12, scaleY: 0.2 },
+        { opacity: 1, rotation: 7, scaleY: 1, duration: 0.35, ease: "power3.out" }, 1.7);
+
+      // strings draw between pins
+      STRINGS.forEach((s, i) => {
+        tl.fromTo("#str" + i, { strokeDashoffset: 1.1 }, { strokeDashoffset: 0, duration: 0.45, ease: "power1.inOut" }, s[2]);
+      });
+
+      // red marker circle draws around the target photo
+      tl.fromTo("#mark", { strokeDashoffset: 1.1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.out" }, 3.0);
+
+      tl.set({}, {}, DUR - 0.001);  // pin the timeline length to the composition length
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene"] = tl;
+    })();
+  </script>
+</template>
