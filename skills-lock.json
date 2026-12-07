@@ -1,11 +1,75 @@
 {
   "skills": {
+    "accessibility-pack": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "83f0bee7d8cdc0e3a628cd9e615ec7d4abd76be4571e331ee930cf7b55ce9006",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/accessibility-pack/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "ad-ladder": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "327493d276e6f8ef95770e21269a48800d2a7cb7739d4f7b716677ac56caedb4",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/ad-ladder/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "add": {
       "commit": "dcb684f238c6217c7e6e6e96195d1b25def9a998",
       "computedHash": "bb8e2aeca5eb46550f1398c3b4c2d203e2edf2537c7443928b50da1a9a641970",
       "installMode": "copy",
       "skillPath": "plugins/remocn/skills/add/SKILL.md",
       "source": "Remocn/remocn",
+      "sourceType": "github"
+    },
+    "anime-cel": {
+      "commit": "0c3bfa108fbd1eb096756d7e863c85240aec08fa",
+      "computedHash": "95f2730858e4571ccb01abb84c7ae223fa28f6ab5b71c4a04362645719d82bcd",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/anime-cel/SKILL.md",
+      "source": "edenfunf/reelmimic",
+      "sourceType": "github"
+    },
+    "asmr-video": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "43e2835090c077eef52e9264e8ac079a1c9ad74ba2bd1521565b290ad862228b",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/asmr-video/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "bang-motion": {
+      "commit": "c1aa65e921c970d858705fcb4a53a8294d1a4131",
+      "computedHash": "c83f81593fa6a25c8949b2ab95d8ef5c31da61e60a6d238902e6d1c8c8a2b8f4",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "bangtutorial/bang-motion",
+      "sourceType": "github"
+    },
+    "baocut": {
+      "commit": "fac3af914485123581e4a2fd1a493eb52be100e1",
+      "computedHash": "d2883819df0d8c6b87500b0d11c449426709cc235e87c5746135e5ceef16d9f7",
+      "installMode": "copy",
+      "skillPath": "skills/baocut/SKILL.md",
+      "source": "JimLiu/baocut",
+      "sourceType": "github"
+    },
+    "before-after": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "6ab210f063e19fca9082321821e68a5e426887066f44c17d38fd93aa60123341",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/before-after/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "behind-the-person": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "d165ca3c03db8807fc2a84222840a1ed22a7434cef5b602527e2e26b5d38516e",
+      "installMode": "copy",
+      "skillPath": "skills/behind-the-person/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
       "sourceType": "github"
     },
     "blender-car-film": {
@@ -32,12 +96,44 @@
       "source": "mromidev/claude-blender-skills",
       "sourceType": "github"
     },
+    "blender-product-film": {
+      "commit": "0c3bfa108fbd1eb096756d7e863c85240aec08fa",
+      "computedHash": "3461e76d89eca5efd1c27aae13c5261ed8eb1cc0a304b8f544db11d917132444",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/blender-product-film/SKILL.md",
+      "source": "edenfunf/reelmimic",
+      "sourceType": "github"
+    },
+    "bold-bounce": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "f6a12ba0d36efa0daaff0b2325e6a10a0c3abf65d0555925f45976d8bcf1fbce",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/bold-bounce/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "brand-film": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "31677013992999e435774e31278e44b735a9a734520e30f1c1a88bcd0a179fec",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/brand-film/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "broll": {
       "commit": "6709678d7d5b169149e13480428e12b0f09a47f0",
       "computedHash": "c240ec4b555b5ba5a4029dfd6d256c57a963fb6fa96902c49b3e748da7c45d8e",
       "installMode": "copy",
       "skillPath": "skills/broll/SKILL.md",
       "source": "appariciojunior/video-editor-skills",
+      "sourceType": "github"
+    },
+    "business-motion-film": {
+      "commit": "e4b1c0004080fe6a0deb883631bad5eba1e5f339",
+      "computedHash": "c73d3ee5b03dc7a5f7521c35cf51510a7c18b33f0f0f9aa089c88099b29d47e2",
+      "installMode": "copy",
+      "skillPath": "business-motion-film/SKILL.md",
+      "source": "echris6/motion-video-kit",
       "sourceType": "github"
     },
     "camera-3d-captions": {
@@ -64,12 +160,108 @@
       "source": "Remocn/remocn",
       "sourceType": "github"
     },
+    "chaos-stack": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "2f5914343615bf726aa88a50d48841038f86e055e63b4b343a0c22614c9c8c6f",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/chaos-stack/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "chapter-pro": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "f0df58ae9ccbfd8f8eab257e640315ee1e0459fe1066892e41b42b3d576d3755",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/chapter-pro/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "cinematic-phone": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "0706baef781a8928cdfdb7c20ed9e1d04791073a9a09198fbf9939709ff362b2",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/cinematic-phone/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "claude-remotion-skill": {
       "commit": "bfcbaeebca0ec69ef98d978cf78b2e12d8eea405",
       "computedHash": "8aa0f914bf02e2e34d5bac6c915b806651063cc2481509dd4f07a096f3460cef",
       "installMode": "copy",
       "skillPath": "SKILL.md",
       "source": "cmak34/claude-remotion-skill",
+      "sourceType": "github"
+    },
+    "clip-miner": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "3221c5401bb08090db07e80c9a84aea879ca36a9797f1cf7b58873cd56937e02",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/clip-miner/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "clip-miner-pro": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "15a50bf91ade1b962d65639889d20d14ab8577992a4b4ce481bdca8a23fe0b3e",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/clip-miner-pro/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "comic-panel": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "ea557a8dfb33f8efdc4fdca2ac15f57e4f45d050589d70cfd778597c494598ad",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/comic-panel/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "concert-multicam": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "122649ff947aaadd42d771345d509fb0c6097b6133713b0dc53d025c7e33641b",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/concert-multicam/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "conference-talk": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "0af1ed55862e9392073435a6a53a9d2971f138b5ac999a0bbac590185a09aa44",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/conference-talk/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "countdown-list": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "2f08cd2387b7900c541d7a89b740f87b932c226d3150381e974d83e9ae8b4e5d",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/countdown-list/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "course-module": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "3497580281a6ad9ac6d10e722e137f59f46ba8d40288e8803597eed0de28bd0f",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/course-module/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "crayon-storybook": {
+      "commit": "0c3bfa108fbd1eb096756d7e863c85240aec08fa",
+      "computedHash": "5c1d9dc1eb40231e32a3d8c4dc7cfa3a2dcc2af7f048bb24d3d6e7a5ebe11453",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/crayon-storybook/SKILL.md",
+      "source": "edenfunf/reelmimic",
+      "sourceType": "github"
+    },
+    "data-story": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "4bb5e7df8ee64d069ccba9126139047e7ea79478fa5e800a43b4ee5bb60d0219",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/data-story/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
       "sourceType": "github"
     },
     "davinci-resolve-audio-cleanup-podcast": {
@@ -160,6 +352,38 @@
       "source": "heygen-com/hyperframes-community-skills",
       "sourceType": "github"
     },
+    "depth-type": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "c5e459996cb95112c143270e6a1d52d9248690e9ae298007cc2c9dd51cf0ab10",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/depth-type/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "device-fly": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "aa6004d9d54ccf983ad210de221ba955c8c95c78dadcf3028c63ba8606cea39d",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/device-fly/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "doc-real": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "01a8b423920e3a6d68559454da2e86b1eff2adc4498dd9f9003f2eb6626ff9d4",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/doc-real/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "dual-subs": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "44e7f60a2abc5065692b31819be60f65b1dfe53efff2e0cf9237d2541af55edb",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/dual-subs/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "duo": {
       "commit": "ba7a0bb6d3567d124c51f6074625043bfe0b32eb",
       "computedHash": "cbd0413ec86f89e592ead5a31a79e024faf92219dc4af2d3647088dc6d1c9cf2",
@@ -176,12 +400,84 @@
       "source": "appariciojunior/video-editor-skills",
       "sourceType": "github"
     },
+    "editor-handoff": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "fc58fea1ef5ae2699198a8b3924f7ddb8457fa1eb9350e67ea0d3a7c1c82322b",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/editor-handoff/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "editorial-cards": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "f70949d1f4b577f07b2759857e839675b5177d769b10076003d9e6f6e45b37a9",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/editorial-cards/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "effects": {
       "commit": "a06ce204ca6d90e30d5ba19eba6de9fb35bdf094",
       "computedHash": "3c94cc2cb31118aea680a70f6811bb63b215aef51b22c1b855e92404ab120728",
       "installMode": "copy",
       "skillPath": "SKILL.md",
       "source": "lowdevco/Video-editing-effects",
+      "sourceType": "github"
+    },
+    "essay-mode": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "217e1c06c8336230e150e791582d86ec2a26a674a124f7280bd15956409b4b63",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/essay-mode/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "event-promo": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "880c50226dbf851df5be05a46ede6ca766d166fb8c662f6498bcc3039cd8eb64",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/event-promo/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "event-recap": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "af1632d34d5d82b5470d34146bebdee6eb2367d36bef3f338161f977bc3e7001",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/event-recap/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "explainer": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "8039a09e22fba65ed6df8d5fa8219006d1171bd1452b8a34305c7fb88d7074b6",
+      "installMode": "copy",
+      "skillPath": "skills/explainer/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
+      "sourceType": "github"
+    },
+    "explainer-default": {
+      "commit": "3d83d987d658601d8a1269eb691622bdcd427335",
+      "computedHash": "7eb04a04dde98d7e4f8ec6153588671c680ad7f999f25d21ed4f1f1ecee93da8",
+      "installMode": "copy",
+      "skillPath": "skills/explainer-default/SKILL.md",
+      "source": "Barty-Bart/motion-graphics",
+      "sourceType": "github"
+    },
+    "explainer-engaging": {
+      "commit": "3d83d987d658601d8a1269eb691622bdcd427335",
+      "computedHash": "77b0d09eb4d9d2bcf50d785ce09577d11092fd09fd2d75ba559cc5673c9f7217",
+      "installMode": "copy",
+      "skillPath": "skills/explainer-engaging/SKILL.md",
+      "source": "Barty-Bart/motion-graphics",
+      "sourceType": "github"
+    },
+    "explainer-high-energy": {
+      "commit": "3d83d987d658601d8a1269eb691622bdcd427335",
+      "computedHash": "afa0cd2851ba07261f9a08622efd132634f4ddcf2922c1d4db6dc1cacc8ae3f4",
+      "installMode": "copy",
+      "skillPath": "skills/explainer-high-energy/SKILL.md",
+      "source": "Barty-Bart/motion-graphics",
       "sourceType": "github"
     },
     "explainroo": {
@@ -192,12 +488,204 @@
       "source": "vincentsch/explainroo",
       "sourceType": "github"
     },
+    "faceless-explainer": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "e77a67f2aa141bc8793939e4e56025cdef5210839ca8f8dba094dac4d21575c1",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/faceless-explainer/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "fashion-lookbook": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "624a9b4778ee488fd4aeb9a5de1acd5a2a29c6a22f7a2417bee49bc2770a788f",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/fashion-lookbook/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "ffmpeg": {
+      "commit": "0c3bfa108fbd1eb096756d7e863c85240aec08fa",
+      "computedHash": "ff8e85c81bac9a0bc655b94893f06e60e34c42f3faa98ee60e2cdd51a0215013",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/ffmpeg/SKILL.md",
+      "source": "edenfunf/reelmimic",
+      "sourceType": "github"
+    },
     "figma-roundtrip": {
       "commit": "6709678d7d5b169149e13480428e12b0f09a47f0",
       "computedHash": "9a5f11608741eb27f858f06debac337d1a931ad842d5c07561be22375b6fa830",
       "installMode": "copy",
       "skillPath": "skills/figma-roundtrip/SKILL.md",
       "source": "appariciojunior/video-editor-skills",
+      "sourceType": "github"
+    },
+    "finishing-pro": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "2d64778cd04be5b9de45cb54c32b0d2c0a842902fd743dcaa70dad61e2da6451",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/finishing-pro/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "fitness-video": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "ba27aa8846af30cdc0979a3d06426ff90ae1223e0ee92d92e6878cdfb3f599f2",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/fitness-video/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "frame-studio": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "7ad377eed80c3be4772e6c23091e6dbd3a784e324da4992a97f3df6b08e25faf",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/frame-studio/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "gaming-vod": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "0cf1f6df5eb4b06a7c7bf20c45aae10235eb730d0cd499343dd7b9a55ed61f61",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/gaming-vod/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "ghost-editor": {
+      "commit": "68584c7f4eb73690bb9f5b63c4039149222f16fc",
+      "computedHash": "6a99d030575c6d3e85957c5bcb95e604d144cbaf917352ed44be28b05ed69393",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "kurbaitaev/ghost-editor",
+      "sourceType": "github"
+    },
+    "glass-ribbon": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "8c74e624b6e95a4998bb086e97037f4f3e0695b2e5505bde576b647b28a24547",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/glass-ribbon/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "glow-cutout": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "7c25f33f9d28855bad1cff9e820c9cbedce252853d3609b868f45da4b6520ad2",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/glow-cutout/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "grid-stage": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "97d98982195514705e06d777664334070df747cc3e96fe580b3bc51fac4dc2b5",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/grid-stage/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "halo-cut": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "e096848d37f12b62bc44d34b19acec51ec4436642ac24e0fc271c769b9f7d68c",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/halo-cut/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "highlighter-study": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "aec89b0f3b6c82f4302908890f77204a2d734083ede166f04540524fc865f107",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/highlighter-study/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "hook-lab": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "affdaae41fc51fdb58ea3b817d7fcbf4f517d96c1d4dc6be2b8c25b1a00246c7",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/hook-lab/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "hypit": {
+      "commit": "3297121b44aec2483d73b9f9615dfd25d85e875a",
+      "computedHash": "fd52c33d4888f3252c3f594abb84333ab81c8856d3a9f80ddbe804604daf62ea",
+      "installMode": "copy",
+      "skillPath": "skills/hypit/SKILL.md",
+      "source": "hypit-ai/hypit",
+      "sourceType": "github"
+    },
+    "interview-doc": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "6421e360759f7d9832029d5ef8de42a392502c1677d72368f9f2509f4ce64607",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/interview-doc/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "kids-content": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "547274532332d0bcf0874a5917cb7748ce7e173bd123b1ad41f6281072d84d81",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/kids-content/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "kinetic-launch": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "13162204ef9941c2a30c1a544cf26c8ba44f20103cfe624f215c87468cab8312",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/kinetic-launch/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "lemo-opuscar": {
+      "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "computedHash": "5bacd1b5b158501bae3cd00d1492a9bd9437c45096c6a5d21235f3b767520835",
+      "installMode": "copy",
+      "skillPath": "plugin/skills/lemo-opuscar/SKILL.md",
+      "source": "lemomo-ai/lemo-opuscar",
+      "sourceType": "github"
+    },
+    "localise-dub": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "d8b48870a1f52f0e7b323da5f7995576694131f1b1cf00930e0ba42c45bc3ce5",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/localise-dub/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "logo-sting": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "cfaefdb80e014b416a9ae3932efc124a199c9ff8c9dd2371438a3c91821e583e",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/logo-sting/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "longform-retention": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "e0ea790e952eec15c88720eaa43ad2ff83f8e67c2b46b3481d351b9edeacb409",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/longform-retention/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "loop-ambient": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "ffc800e18c7f725acfcff5d9ff3ae6073573669901a3425c2e2c522800d77099",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/loop-ambient/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "lyric-video": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "67560b3895c20b68132944459df6eb822895a0c44413de8c517bc946e3a42e50",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/lyric-video/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
       "sourceType": "github"
     },
     "manim-composer": {
@@ -224,12 +712,60 @@
       "source": "adithya-s-k/manim_skill",
       "sourceType": "github"
     },
+    "memorial-tribute": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "97ab3acac534ff90ace4e533b26a26d30968d7ab88f9feb1e5d6268b7319a652",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/memorial-tribute/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "micro-drama": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "aed25c48055830f586d15b911da3df01f0d3c67cec1ace1cd209b1d9a6cb0d5b",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/micro-drama/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "minimal-mono": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "855cbfb4d243cd3096eaae8dfb847796ad75d533c67d42c233bc3135672dd522",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/minimal-mono/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "motion-broll": {
+      "commit": "3d83d987d658601d8a1269eb691622bdcd427335",
+      "computedHash": "ddb1adb127644a843943cd9e0af0f9bbe808653024d98a717a43103f74c28788",
+      "installMode": "copy",
+      "skillPath": "skills/motion-broll/SKILL.md",
+      "source": "Barty-Bart/motion-graphics",
+      "sourceType": "github"
+    },
     "motion-overlays": {
       "commit": "6709678d7d5b169149e13480428e12b0f09a47f0",
       "computedHash": "cdc7c5cb5a0d1de9a05190cbdcac1970890218efd7d645515e09bfe22acb61bc",
       "installMode": "copy",
       "skillPath": "skills/motion-overlays/SKILL.md",
       "source": "appariciojunior/video-editor-skills",
+      "sourceType": "github"
+    },
+    "motion-video": {
+      "commit": "2a7102b186aa896d4e75d990d67c7bfdc11c9ed5",
+      "computedHash": "a9a41daeb220fe034719593b0e57eda04911328dc28395f7a556cf522e56929f",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "derek-zhuolin/motion-skill",
+      "sourceType": "github"
+    },
+    "motionmaxxing": {
+      "commit": "8c8ec0f2a6f6c9a0da15cd24f7b1298ab298368c",
+      "computedHash": "7b72654564c77dc2c0faee415835589529bc38aa6ae0d9e1100a51fed2c26d3e",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "Tejashmakwana/motionmaxxing",
       "sourceType": "github"
     },
     "music-and-sound": {
@@ -240,12 +776,244 @@
       "source": "appariciojunior/video-editor-skills",
       "sourceType": "github"
     },
+    "music-video": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "d8176491f6587489e4e116e1b07b802a6bdaafaf6399cc80430dad8b27ffdb5e",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/music-video/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "neon-marquee": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "efb9491c1057751f21fd1f77301e16a7a4438365f95f711225f8ecd33c290e5d",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/neon-marquee/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "neon-orbit": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "4fdded12ff1f4c7dfe6b8cd8d6b7f354cfebcee6f498817e71780ddb4340caa3",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/neon-orbit/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "news-desk": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "d5afe9bec2c1c3087cdfa4f2df5c04759f7683557d1fcb619f68c07b36cba2c9",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/news-desk/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "news-explainer": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "4408e8de79303f785bee4e3588d2e060e0783b6ef20874e89b7ba4fb6efa8634",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/news-explainer/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "object-separation": {
+      "commit": "3d83d987d658601d8a1269eb691622bdcd427335",
+      "computedHash": "8e0ceb86b61c1d416d4ef2619dc6ef33de862bb641d2cd43d3d23b30fa56602f",
+      "installMode": "copy",
+      "skillPath": "skills/object-separation/SKILL.md",
+      "source": "Barty-Bart/motion-graphics",
+      "sourceType": "github"
+    },
+    "onetake": {
+      "commit": "10ca725efa17697e31fd48394df0921b18509d97",
+      "computedHash": "061e851a19f59fedb7b4cedbcc93b2ba3a80e01f01a0b91b5f970db3f0d6b247",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "feitangyuan/onetake",
+      "sourceType": "github"
+    },
+    "openchatcut": {
+      "commit": "1d555c2b0684fd765a97652e5ce59989cb8cfed2",
+      "computedHash": "bcbcf2d20e9f3f53d3cbb189bbb3ceb00a71d3817a058c0f7f206aaac59483a0",
+      "installMode": "copy",
+      "skillPath": "skills/openchatcut/SKILL.md",
+      "source": "0xsline/OpenChatCut",
+      "sourceType": "github"
+    },
+    "openmotion": {
+      "commit": "45d5bf3113255a7672aded24a3aeae9878e6d726",
+      "computedHash": "709559d717511bfed305e205891734c0086e4b10cb7b8fbab86223f3dff6c284",
+      "installMode": "copy",
+      "skillPath": "skills/openmotion/SKILL.md",
+      "source": "nexu-io/openmotion",
+      "sourceType": "github"
+    },
+    "openmotion-design": {
+      "commit": "45d5bf3113255a7672aded24a3aeae9878e6d726",
+      "computedHash": "f307d3c689a2636f2118e2445edc2d45e6ebcaf4ab52d7368b5148731a5a2034",
+      "installMode": "copy",
+      "skillPath": "skills/openmotion-design/SKILL.md",
+      "source": "nexu-io/openmotion",
+      "sourceType": "github"
+    },
+    "openmotion-director": {
+      "commit": "45d5bf3113255a7672aded24a3aeae9878e6d726",
+      "computedHash": "2ff6f582b1ca629499bbb2a2e03a84f3fd1f0475fe08a9aecc69bcbfcb4c1b0f",
+      "installMode": "copy",
+      "skillPath": "skills/openmotion-director/SKILL.md",
+      "source": "nexu-io/openmotion",
+      "sourceType": "github"
+    },
+    "openmotion-game": {
+      "commit": "45d5bf3113255a7672aded24a3aeae9878e6d726",
+      "computedHash": "801247a4c2768a13123e40dd5cad19e1153d7ca5c249cf693461a819fa499ef2",
+      "installMode": "copy",
+      "skillPath": "skills/openmotion-game/SKILL.md",
+      "source": "nexu-io/openmotion",
+      "sourceType": "github"
+    },
+    "openmotion-media": {
+      "commit": "45d5bf3113255a7672aded24a3aeae9878e6d726",
+      "computedHash": "93708805aca8f2042520085581e9dbd1ce6aef8505b7e089599cec7a6eddf21e",
+      "installMode": "copy",
+      "skillPath": "skills/openmotion-media/SKILL.md",
+      "source": "nexu-io/openmotion",
+      "sourceType": "github"
+    },
+    "openmotion-production": {
+      "commit": "45d5bf3113255a7672aded24a3aeae9878e6d726",
+      "computedHash": "f206ea37a9a588c27402cca2dbff6eea4f03098998e4a5f3115bd9d035752a1e",
+      "installMode": "copy",
+      "skillPath": "skills/openmotion-production/SKILL.md",
+      "source": "nexu-io/openmotion",
+      "sourceType": "github"
+    },
+    "openmotion-recreate": {
+      "commit": "45d5bf3113255a7672aded24a3aeae9878e6d726",
+      "computedHash": "424d5406ae02e413c5afcb02baebb0515c2d6d80e3f070f0c05b0e7516894b04",
+      "installMode": "copy",
+      "skillPath": "skills/openmotion-recreate/SKILL.md",
+      "source": "nexu-io/openmotion",
+      "sourceType": "github"
+    },
+    "openmotion-template-to-video": {
+      "commit": "45d5bf3113255a7672aded24a3aeae9878e6d726",
+      "computedHash": "6c84df3909908ef068a97693ffed3a2358ddfa1c1fde9fd316beb04936628e22",
+      "installMode": "copy",
+      "skillPath": "skills/openmotion-template-to-video/SKILL.md",
+      "source": "nexu-io/openmotion",
+      "sourceType": "github"
+    },
+    "openmotion-video-to-template": {
+      "commit": "45d5bf3113255a7672aded24a3aeae9878e6d726",
+      "computedHash": "14a575bb6a2bbc35a5eab050c0292041b8644bf93b825fe97ba2dbd6acadb8e9",
+      "installMode": "copy",
+      "skillPath": "skills/openmotion-video-to-template/SKILL.md",
+      "source": "nexu-io/openmotion",
+      "sourceType": "github"
+    },
+    "openstoryline-install": {
+      "commit": "c9e945215586f45c12a61c1951ee9a8e9c43a027",
+      "computedHash": "c2970a776896c770addd28fe6e418ae682406b66d5aeb32f3dbaad7f6070b792",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/openstoryline-install/SKILL.md",
+      "source": "FireRedTeam/FireRed-OpenStoryline",
+      "sourceType": "github"
+    },
+    "openstoryline-use": {
+      "commit": "c9e945215586f45c12a61c1951ee9a8e9c43a027",
+      "computedHash": "62d66a2c5a8b5d1e0bf32e7916355edc778efa5739d8cf8c997762e7f4264aac",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/openstoryline-use/SKILL.md",
+      "source": "FireRedTeam/FireRed-OpenStoryline",
+      "sourceType": "github"
+    },
+    "orbit-reel": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "7d7c97ad61b56b113a21edb140639523b344b35cd10dffe26d0fefab90778d73",
+      "installMode": "copy",
+      "skillPath": "skills/orbit-reel/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
+      "sourceType": "github"
+    },
     "p5-paint-animation": {
       "commit": "ba7a0bb6d3567d124c51f6074625043bfe0b32eb",
       "computedHash": "8c87b039621913853f1677cbfb0356679774a99552b8437fe0788cb71778cb9e",
       "installMode": "copy",
       "skillPath": "skills/p5-paint-animation/SKILL.md",
       "source": "heygen-com/hyperframes-community-skills",
+      "sourceType": "github"
+    },
+    "painted-animation": {
+      "commit": "0c3bfa108fbd1eb096756d7e863c85240aec08fa",
+      "computedHash": "1ac5a95df47c97be6f13efcffb58cfac64bc6b48788e28c386c56d8ff4c13f8b",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/painted-animation/SKILL.md",
+      "source": "edenfunf/reelmimic",
+      "sourceType": "github"
+    },
+    "paper-cut": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "fa078ca00207ea9293357317dd4dcb56d1314e8726e3e4ce85625e7aabd9a786",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/paper-cut/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "paper-cutout": {
+      "commit": "0c3bfa108fbd1eb096756d7e863c85240aec08fa",
+      "computedHash": "0e66546fb9e8f1bb09a958793f4ef18f792e46388874bbd73494de518b51212a",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/paper-cutout/SKILL.md",
+      "source": "edenfunf/reelmimic",
+      "sourceType": "github"
+    },
+    "picture-stack": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "4f4acc4a4377c7e931d63a416a9706aa9a7f9222c8c10477612e37ead730ca85",
+      "installMode": "copy",
+      "skillPath": "skills/picture-stack/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
+      "sourceType": "github"
+    },
+    "pixel-art": {
+      "commit": "0c3bfa108fbd1eb096756d7e863c85240aec08fa",
+      "computedHash": "fc75f8c0613fa583c8bc10714f81aa73f5c22b364f506b3af26c34d50e7ff9a2",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/pixel-art/SKILL.md",
+      "source": "edenfunf/reelmimic",
+      "sourceType": "github"
+    },
+    "platform-pack": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "115b43051a7bcee9e7df38ac2165ad5367243b5a76186550a2372f7710781f4d",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/platform-pack/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "pod-frame": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "fcabd93a57a8945a0886b9fa82dc8918ec3fbcbf1fa72c07372117eef6380903",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/pod-frame/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "podcast-episode": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "1870dd3c40a7467574bcde44a81b19988763b96276fc1eca29117244b539326e",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/podcast-episode/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "poster-pop": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "ab7acab03499ffcf326fc824556372298d9b9abdd2b9a29c33a8a3f64bc431a9",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/poster-pop/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
       "sourceType": "github"
     },
     "prod-by-claude": {
@@ -256,12 +1024,76 @@
       "source": "heygen-com/hyperframes-community-skills",
       "sourceType": "github"
     },
+    "product-review": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "37870a1d03d91be0ac31ac316b95189f0f69f696e14cebcd0ad17a9bf69b11c1",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/product-review/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "product-spotlight": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "b4c13244aee41b232acc1a534f253c578e3169099f0499a64385a7817540b46c",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/product-spotlight/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "quote-card-reel": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "d8c4db90a761856a109613528f31a7e27afbc4b56019a99e6fc57d5bc55b030e",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/quote-card-reel/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "ranking-list": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "b12d3511fc8fc0014fff6d41f1c76036e5d5b3152d1aa631333313a7ace16f11",
+      "installMode": "copy",
+      "skillPath": "skills/ranking-list/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
+      "sourceType": "github"
+    },
+    "reaction-duet": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "93c29bef542bd4ed4aac42dc30ccc96602ccbcc8db267f86b02337a226ba6cf6",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/reaction-duet/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "real-estate-tour": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "e14f2b1b721acdce641068a1c0408bfbb6e753a64643fcdf653b26d12441006f",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/real-estate-tour/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "reanimate": {
       "commit": "2260bc9bb478d5d6a151f84bf2d6e70a55d60d36",
       "computedHash": "3226fb24462bdc764d9ef29b1315c62d9705a67d7417b1ebcbe4c48da06b8247",
       "installMode": "copy",
       "skillPath": "skills/reanimate/SKILL.md",
       "source": "kunguma-vishnu/reanimate",
+      "sourceType": "github"
+    },
+    "recipe-video": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "479a71e627c63734839998959b927c6dcd73aa3eb7d5a64b5a507370fb8c0491",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/recipe-video/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "regional-devotional": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "5e70ebc265f8eef5c89760199ce4a78f1ed7104a2d0769df517dfd5c540da0d1",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/regional-devotional/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
       "sourceType": "github"
     },
     "remocn": {
@@ -392,12 +1224,28 @@
       "source": "appariciojunior/video-editor-skills",
       "sourceType": "github"
     },
+    "retention-reel": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "21e4cbd43a75fe15f9f97fd235c59bc8cfca1bc69d17972b1c1c663751dd0f92",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/retention-reel/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "rough-cut": {
       "commit": "6709678d7d5b169149e13480428e12b0f09a47f0",
       "computedHash": "7408e6a777f2128af3e4a5f2521f0055eb81c4641257728c5aec06e72cd225fe",
       "installMode": "copy",
       "skillPath": "skills/rough-cut/SKILL.md",
       "source": "appariciojunior/video-editor-skills",
+      "sourceType": "github"
+    },
+    "saas-launch-demo": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "758ddc3d9693243903a795d2c5d658ecded6ee11e8dda995f91bd6734f3cd9d9",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/saas-launch-demo/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
       "sourceType": "github"
     },
     "scenario": {
@@ -424,102 +1272,6 @@
       "source": "scenario-labs/skills",
       "sourceType": "github"
     },
-    "scenario-3dsmax-animation-rigging": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "b8cfa78ecf2c9433ef34233a5988910831303cc1ab6aff9e998a3fce7c15f0ec",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-animation-rigging/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-archviz": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "cf80f6ca2b9ce42a23fb4de0da011c39473e1cb7405f6c121b867916fe51d554",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-archviz/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-expert": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "d7d2a5b57ec369144ffc8dc9500cf3cb2fbb8c6f5e083d3dc585c10256e4e9c0",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-expert/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-fx": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "0f7e769caf4a8c05b62883695b621b3923ed5d2cd309dee2915db7b8c1980fd4",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-fx/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-game-assets": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "c94acb45e31a236775933793fdd010306891bb175b0f4f0ba0979b2dfd49f88e",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-game-assets/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-generation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "62a790fb8e108deaf1362811fcaaf6c752070750730eaa116d7a832f37629e72",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-generation/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-lighting-rendering": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "3128b325d841a18993cf923f613ce2d63918b9bfc117700be38e64b054194400",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-lighting-rendering/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-materials": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "d6e4c32e652f5d83c8fa74a68ae698aaa715c4a5b2aa83b965937011bfe50c1c",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-materials/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-modeling": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "037d65980d3de184f923a0703ac012bc9cd50ee420f08185b047fd4e989fbec7",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-modeling/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-scene": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "c2dca20f5a691e28179dc51b03f443d06ff6ad7198ee64c7166ab8f2a04f8774",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-scene/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-scripting": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "ee0782c32bcce4bbaaeb50a92557045f712bd530358b0a18b48ae3ca3477bdbc",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-scripting/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-3dsmax-uv-baking": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "d08c2cd149311910cdb3529399758ae58ea313ec6e32adfa866fe8954e3a759c",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/3dsmax/scenario-3dsmax-uv-baking/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
     "scenario-ace-step": {
       "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
       "computedHash": "9c5c72df0f498ad8ecd2e79524db63837f6e0bb920911679338d50bb3d98a625",
@@ -533,14 +1285,6 @@
       "computedHash": "5bd97f5d1377cc460b2f2462729fe2ecc9a59f652d6e1b9ed7389bf16676b5b3",
       "installMode": "copy",
       "skillPath": "skills/scenario-ad-variants/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-admin-analytics": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "07826de7c08db9d6967c6b6f4ddb2e9023927d3c63e758cf25b2bc1702846bc7",
-      "installMode": "copy",
-      "skillPath": "skills/scenario-admin-analytics/SKILL.md",
       "source": "scenario-labs/skills",
       "sourceType": "github"
     },
@@ -712,22 +1456,6 @@
       "source": "scenario-labs/skills",
       "sourceType": "github"
     },
-    "scenario-chatgpt-pet-create": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "0b472729b2a060d7b7acb02c15816d400910a2e34677b947a3380b726e6a65f6",
-      "installMode": "copy",
-      "skillPath": "skills/scenario-chatgpt-pet-create/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-chatgpt-pet-update": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "fb348a076ea646b51c2296ba925eff6ce9e35660ec0784dc9242f520e538afdc",
-      "installMode": "copy",
-      "skillPath": "skills/scenario-chatgpt-pet-update/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
     "scenario-comic-creator": {
       "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
       "computedHash": "f54c33feab0d4bc0ddd173053ecd5332defb3dc0e8e3d3e551c2cb64e726c69a",
@@ -741,14 +1469,6 @@
       "computedHash": "f2f4cf1e633a26b6e760ea3620cfe91582a81a623db4582dbf3c0929389a3083",
       "installMode": "copy",
       "skillPath": "skills/scenario-consistency/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-delete-restore": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "e509cf9ee2bdd87fd5a31e5b4fd1e0d468974e836009952c07c4a31240cbad3a",
-      "installMode": "copy",
-      "skillPath": "skills/scenario-delete-restore/SKILL.md",
       "source": "scenario-labs/skills",
       "sourceType": "github"
     },
@@ -805,118 +1525,6 @@
       "computedHash": "bf41cb1c452784bb6dfdc3a3ed569ee0ebd614f0d4c387f8c18f00c47e27a38d",
       "installMode": "copy",
       "skillPath": "skills/scenario-gemini-omni/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-2d": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "62b4049e2d036149776d1fa1020f713979011194f5f4b7d0b12325cb8f332afe",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-2d/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-3d-world": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "0d1443bfd2449d783a9c8d30dcd9ad2e51955d73c9e7fcc2351faef2edeacec5",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-3d-world/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-animation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "7660dd446e969bb5f6b5b787e1b124778a8e234d4c6b0cacfbeda9f49d811709",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-animation/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-architecture": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "a347e5e379aa90f30ad46666e21d47fcafbcd1c49df29965358b0b41540b3ca3",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-architecture/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-audio": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "5a50fb0a44ed9984ab927f270805ee9bf2f1f7162b7cf352313924d5373eea16",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-audio/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-expert": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "1ad3879c1acd9fe0340362847b0f8cad3e1a022a538fb72d0e781027e340b4a6",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-expert/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-gameplay": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "75a3d95de0dc7ba062667d2e6842809b4395be9db9cecd7f9935df7fd1d963d3",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-gameplay/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-multiplayer": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "7cdcd01c2e49315e119abd2057c654e7ee3f08f6a1806a5b03e8a75e44f1c3e7",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-multiplayer/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-performance-export": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "1efe74314d07099405b6b17eac931e981e0b1bfc7e80470a872c97bba6b0a8f0",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-performance-export/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-pipeline-automation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "132127ff4ec30f2f50dfab6cfe7076401f9bf5ee9d43b459c9c246f33900f5e0",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-pipeline-automation/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-rendering-lighting": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "15d4fc071984c222259147eb33814bbef464f368577f2bce6eb0935077327467",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-rendering-lighting/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-shaders": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "12167e6e093379064b88e8cc91f9a60aa6c1294993303799bfef98927e2234f2",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-shaders/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-ui": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "1bfe6d51bf3f1e70a8db857c5376c5599c88366bba912e1ba69d8edb39b9a968",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-ui/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-godot-vfx": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "14559815ae52257a62c91b002703b6a49904e41b9434adaa525234362fd325e0",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/godot/scenario-godot-vfx/SKILL.md",
       "source": "scenario-labs/skills",
       "sourceType": "github"
     },
@@ -1029,94 +1637,6 @@
       "computedHash": "a12cea00edb223f6871e3e81b19b9612a817293f275de622313eb2b17b9ab15f",
       "installMode": "copy",
       "skillPath": "skills/scenario-mai-image/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-animation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "ca598330d7542f3c3891b5c3a04ea95eb162852c7ef4e65197a2b341134cccc5",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-animation/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-deformation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "7560618a2d418efd5dd07de5e5b5e2fbaff5ebf5d6ca82f0b8a162902d3dd69b",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-deformation/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-expert": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "29172d957cda3b92601d938f67a3f25aa3d7b948015c86d228922bb3a2fd245a",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-expert/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-fx": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "3702697de3e10d605afe6f645a6412ae9194cfbcd532ec7546853b17bcf136a7",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-fx/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-groom": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "ad729ca57b3bb6d60a670f9c850ed78081f02384cec07ec1f44c2c8fcd82c3f8",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-groom/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-lighting-rendering": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "6c0dda7a9693c219990246bfd5f116023e3110a06167e9e8023795c3970d2555",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-lighting-rendering/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-lookdev": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "53299eba11219b565204ee7d8a2db57b351e19aeaf95c1a1b475ae4cbabd2c80",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-lookdev/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-modeling": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "d00bbc0fc02ef88feab66622725ce124c15cac97b2b32ecbc31d1b6e0a46301c",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-modeling/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-pipeline-scripting": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "c61943ad1808771e9e45aaaea1d0fc1fc6bf977949324df9972b5764cc94dd4b",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-pipeline-scripting/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-retopology-uv": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "904f49d793950ca2149347b6b38767092700a4dcf134de1dc55cda2d6c1b4a7d",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-retopology-uv/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-maya-rigging": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "bbcfbcb5d5bca709358db85bab4dfd2f13780f7d987435440ac70795084071b3",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/maya/scenario-maya-rigging/SKILL.md",
       "source": "scenario-labs/skills",
       "sourceType": "github"
     },
@@ -1256,118 +1776,6 @@
       "source": "scenario-labs/skills",
       "sourceType": "github"
     },
-    "scenario-roblox-animation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "85422467dfee4149344658ab3e8ff83c21560c434cad40221f591951a27b7f57",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-animation/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-architecture": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "477d5bff87731f670ea28dc09eb5970f7c5999d14bab88c98323e8ac0687d7f6",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-architecture/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-assets": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "3fd99ed4ad29b8485861630be64b95570854329291113250031ae9a337d68650",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-assets/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-data": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "5142ab5c596dc3eefeb5daa6a11f02d27e064b1fc133f0718e5bae5f228fb737",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-data/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-environment": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "051e0143efc1e893bdc33f97683719a2437071e2aa8ad2757a108ffe26f0d144",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-environment/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-expert": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "2b472b5a02e3e73837389645e5d194248f18b6e8de957128b812b32ce0edf14e",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-expert/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-gameplay": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "200147283febbf4588335f39197435043ee841262d21667ef70621fdd89527cd",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-gameplay/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-luau": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "cb0a652c151c3bb2cbf301318cb998d34897cd690a57a3b3ec3e68caa1469454",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-luau/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-monetization": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "88b6af925ab45eb4f7139334b03b90605edfd73b82b46103927a740f1663985f",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-monetization/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-networking": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "440501636bf36ad9fc5eab9d10d78f564d898dafc76dea181257b93b68fd2ff2",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-networking/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-performance": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "684cb85a52e9374184f5631adba3c5c745dc2fdc7af944f9a17d057d8548f58c",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-performance/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-tooling": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "3871acafd66e042da4072d8fa1062925b534659b23d29dfcb2acf56977d3ec4c",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-tooling/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-ui": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "99066b9a6f709a99a15335c90f55af02fed53d07edd181ff55922ae3e0af0913",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-ui/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-roblox-vfx-audio": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "3708c0a6d58ef3fd2719765b369e46da1b86a69090968b2006d3335256591f18",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/roblox/scenario-roblox-vfx-audio/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
     "scenario-rodin": {
       "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
       "computedHash": "b7c9a53f678f317f46cc96c3991830e9b0cf30b22ef41c60b588550b1caeda7b",
@@ -1480,14 +1888,6 @@
       "source": "scenario-labs/skills",
       "sourceType": "github"
     },
-    "scenario-team-admin": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "da21e8618ce77c2dfb967c5a9660e8b63e10711d9be76ce1e53993facbdf6d39",
-      "installMode": "copy",
-      "skillPath": "skills/scenario-team-admin/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
     "scenario-text-overlay": {
       "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
       "computedHash": "8d499ff5f5d1647c7610b51e967be8d3ea66dba02583912d1955aa9bb14b7f66",
@@ -1517,198 +1917,6 @@
       "computedHash": "a827646f57273335e5832395f68f7adbc795d628df478cb4d4629d8aa19bfb50",
       "installMode": "copy",
       "skillPath": "skills/scenario-ugc/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-2d": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "b71c7684ee68209e135c1e8ca8f40f26afe9774ce2d8e593552154e7594df013",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-2d/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-animation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "8e4963c3cc67ab37c7c27458743e59e158dde0f9ed73b6a19e68c853ea01bea2",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-animation/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-architecture": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "1becf292cec83896e83fcf1cb039abc87700a8607343945dd5a787c1d627fe0c",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-architecture/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-expert": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "ffd8a8ecbc17082f5de9d014be26d725423bf2a0381fac5ea4cb0567a576f76c",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-expert/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-gameplay": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "8f91c114a39dabda674793d0c0da32d5ba5fffdffb757bbc45c7847f6d470e50",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-gameplay/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-mobile": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "2a8ade81f704feafcebb48a39499a63011ef6f49144eabc309ae22594923a311",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-mobile/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-performance": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "604862bbff7550df1ade441fdc16de222679ec9c12d3716a1644a00ebc63c48a",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-performance/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-pipeline-automation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "335aa38961e360b36ff1267c8a101e57e8c7832623aaa5950b6ed8e1a72fd283",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-pipeline-automation/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-rendering-lighting": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "183594b25cba2aecceaa4dfabde6dd4079d8b84af008826c216613e12c21ca28",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-rendering-lighting/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-shaders": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "0a3a8f801fe31f6f618c59c3468c5a8d69cb236b2ddbd46ec69ba5d8694d03d3",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-shaders/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-ui": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "4211fc2eaaa4cd0273c452e6bb97f893de679d8b658bfc1c2b9bfca0ee1c8fd7",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-ui/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-vfx": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "bb186e7426765086eb1b3452ed0336a75732d8be65f46e68cd40207f64dbf41f",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-vfx/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-web": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "6e00cb35d2524e153666409321d2e6927d22892c4de136275cd591f4e7296c4d",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-web/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unity-world-building": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "ed7701d3b403208fb88056afb19acba41afb2db94a6f7587b7dc3588e4f848ff",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unity/scenario-unity-world-building/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unreal-animation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "916539e77e67714bf0ec59c5a706c273835ca813025d11e47ed7640e35fdb8f1",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unreal/scenario-unreal-animation/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unreal-cinematics": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "8643237c23da771cc1ac54eb7879aeb0910f6a3bafbee92ed8e6028ce315139d",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unreal/scenario-unreal-cinematics/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unreal-expert": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "db2864b1ad3383f53c4a6d686b521929da97461f85cb344eeba479c012d92062",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unreal/scenario-unreal-expert/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unreal-gameplay": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "45ecf2f2c944bb4dd83b0470670ea99ca6394c4f2cce0d2a244e72d9d3e655c5",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unreal/scenario-unreal-gameplay/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unreal-lighting-rendering": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "b2f7aaba652d01da05d189a9d22e3606182089ef8914948c501cf49abc92c70a",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unreal/scenario-unreal-lighting-rendering/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unreal-materials": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "d0be03270381888b6713013b94c5bd7ce19966dca76fa5b2a560a7d3d4247578",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unreal/scenario-unreal-materials/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unreal-performance": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "28af0e26430fe5d88fc417b367cb395b1dcc538538202403b4b26480ad24ff4c",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unreal/scenario-unreal-performance/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unreal-pipeline-automation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "17329b8eded3945cef32b8c0466fcec7ab55cb7c0e79fdd2908cad766809e169",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unreal/scenario-unreal-pipeline-automation/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unreal-vfx": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "c87c6b1fb1cd9043e311327cea1d7fb71075ac9ab08a47240029a6e5e506f3f1",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unreal/scenario-unreal-vfx/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-unreal-world-building": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "74da244ca7173d174d8c1c53e1d7714476897364376cf27e987797a02c3eb91a",
-      "installMode": "copy",
-      "skillPath": "skills/game-engines/unreal/scenario-unreal-world-building/SKILL.md",
       "source": "scenario-labs/skills",
       "sourceType": "github"
     },
@@ -1808,76 +2016,20 @@
       "source": "scenario-labs/skills",
       "sourceType": "github"
     },
-    "scenario-zbrush-automation": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "65953c363ede536eaccab97cad027b1d4ee56ad3f6e18a924e02715d97958542",
+    "scene-editor": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "b962d303f75f50d63e1a4b98f492aeb65b559ac1058ef0aabf14fcb037b7dfa4",
       "installMode": "copy",
-      "skillPath": "skills/dcc/zbrush/scenario-zbrush-automation/SKILL.md",
-      "source": "scenario-labs/skills",
+      "skillPath": "plugins/video-studio/skills/scene-editor/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
       "sourceType": "github"
     },
-    "scenario-zbrush-character-creature": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "599033373a3e24014d97e77cb85b6ee34a34ce2278d9fd5f4b94b3037fa6f3a4",
+    "scene-switch": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "2be6a10347090703fa8dbcfa3719a955aea5d454ed8a48f18977526ff542d097",
       "installMode": "copy",
-      "skillPath": "skills/dcc/zbrush/scenario-zbrush-character-creature/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-zbrush-expert": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "1826be8bfcbeb9dc5edf6f87a1e3b1e906fab0f3a9525d0918fb35da0a67b966",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/zbrush/scenario-zbrush-expert/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-zbrush-hard-surface": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "ddc27d42643ef1d43878c91a7cca79764e4a65f0d4c672c1117d8890bf52b406",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/zbrush/scenario-zbrush-hard-surface/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-zbrush-paint-render": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "ba283a05c805bfd3801cc32c277ecd32c28ac61489d35a0ef296506244e37f60",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/zbrush/scenario-zbrush-paint-render/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-zbrush-pose-print": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "e02e73e068c9359721c94361f9c3e6f63d90b244cbcbac88a64f02c59f350136",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/zbrush/scenario-zbrush-pose-print/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-zbrush-retopology-export": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "eea45bf8f58fd231790b2b2a0bbab3f2e5d6353bd406b07ffee7ce4c7c8b8102",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/zbrush/scenario-zbrush-retopology-export/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-zbrush-sculpting": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "8f499547414a2bbf6ec6c8726af7aa01a6a16c5f94a36ea709f62cfb7ebca970",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/zbrush/scenario-zbrush-sculpting/SKILL.md",
-      "source": "scenario-labs/skills",
-      "sourceType": "github"
-    },
-    "scenario-zbrush-stylized": {
-      "commit": "65cdc363ac004173c644c0758265946c1fcdef22",
-      "computedHash": "28f8a58fdf6525f16a81d2aa0c861da33cca0512f2fa0bb2070afb14aa1c8ec6",
-      "installMode": "copy",
-      "skillPath": "skills/dcc/zbrush/scenario-zbrush-stylized/SKILL.md",
-      "source": "scenario-labs/skills",
+      "skillPath": "skills/scene-switch/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
       "sourceType": "github"
     },
     "session-story": {
@@ -1896,6 +2048,30 @@
       "source": "Remocn/remocn",
       "sourceType": "github"
     },
+    "shape-shift": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "ebbf93622572a5ed56099ddbc0093944529b6860e6c7c50d6b7f8d0d49c17447",
+      "installMode": "copy",
+      "skillPath": "skills/shape-shift/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
+      "sourceType": "github"
+    },
+    "short-film-finisher": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "08860fea0bdd2218ad844ee6a1ce99ff3152dce1502ba57f171b47675db5337e",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/short-film-finisher/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "shorts": {
+      "commit": "a369fad9d84287edbb8fa3ab515f268e770f683b",
+      "computedHash": "8fccff096882b8b22a0bdd39eaf308c4863f0861b7a786760e3c7ea0d1f6b3f3",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "AgriciDaniel/claude-shorts",
+      "sourceType": "github"
+    },
     "social-video-folder-autocutter": {
       "commit": "cf7e4275f10d6d7b709a5c50155769715c8d14f0",
       "computedHash": "19bb228c7f2f55328866aa8314b1bc06bd6fac095125b7620127f5d1c703cdf3",
@@ -1904,12 +2080,108 @@
       "source": "ChaiWithJai/davinci-resolve-claude-skills",
       "sourceType": "github"
     },
+    "soft-gradient": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "1a8dde95ea3813b2673ec4834f291d4da5866390c999ece1ba09e84735f78ec0",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/soft-gradient/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "sound-effects": {
+      "commit": "3d83d987d658601d8a1269eb691622bdcd427335",
+      "computedHash": "4be0b3d6d09b0d1d60edc4110e9dd845db42f4bcf8b65b21028d0f5a087ba9c7",
+      "installMode": "copy",
+      "skillPath": "skills/sound-effects/SKILL.md",
+      "source": "Barty-Bart/motion-graphics",
+      "sourceType": "github"
+    },
+    "split-proof": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "9817315bba1035badb5aa84ec1b209922966147732b223284f828c00167eeff3",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/split-proof/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "split-screen": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "beeb891b3dd576910ce665bc49e3a59bb6ca71c39b2e08817aac2a05303f5721",
+      "installMode": "copy",
+      "skillPath": "skills/split-screen/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
+      "sourceType": "github"
+    },
+    "sports-highlight": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "ab05144c1e30bd2c14280c36b65c04077e9d54540c54367056ec8e4a643fb94c",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/sports-highlight/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "sticker-pop": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "20dd96668032c1bf6099581787b6f389a871a97c40e8199542c381a9f1fb6c90",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/sticker-pop/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "storytelling": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "f296b773cad9265b340dc7261b20e1dc3fe37da9c00e04d3c46006a0d4a2c285",
+      "installMode": "copy",
+      "skillPath": "skills/storytelling/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
+      "sourceType": "github"
+    },
+    "swiss-poster": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "19f5aa8c892968c56fa1183bdcbe8d0361c443947b247e59c963716d0a5ab743",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/swiss-poster/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "take-one": {
       "commit": "9ddc7e564056b9085d9cc4fdf9a83c613fde677f",
       "computedHash": "e72e5be45a48f5dc66d5fdf7dac715d9cd7384855d37c3f4528c7c4b0f791de7",
       "installMode": "copy",
       "skillPath": "SKILL.md",
       "source": "talsiach/take-one",
+      "sourceType": "github"
+    },
+    "talking-head-editor": {
+      "commit": "9382aa31bd66a5c6b6a06a761b748cc513149647",
+      "computedHash": "bbb6afd16060f3fe6f788a53e161a22e34fe13e88d0db8bc30ea556475042825",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "griffinwooldridge/talking-head-editor",
+      "sourceType": "github"
+    },
+    "terminal-tech": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "a675d2f3456e3cd9eefbc04127ed6d1749f66dad4cf49c368cafa3044c016965",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/terminal-tech/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "testimonial-card": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "506d3bec05db78def15e4455407e4ca2b483ecbd99517527185cd0c2efad961f",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/testimonial-card/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "testimonial-film": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "fdd1644843333645c6ac8c033367d8d7ffc5476e9e9b864a0d321a70d4a8d4b8",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/testimonial-film/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
       "sourceType": "github"
     },
     "text-to-lottie": {
@@ -2024,12 +2296,100 @@
       "source": "cloudai-x/threejs-skills",
       "sourceType": "github"
     },
+    "trailer-teaser": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "2a8925e550072e48ea9d7af80341122e340f99f2d21aca5a74ec96133020416b",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/trailer-teaser/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "travel-cinematic": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "0ed12e5b3964d9f17cbe9b7aaadd8ca8d88d132ee5bc1784f04badd02953e385",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/travel-cinematic/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "trial-reels": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "002ed760842a959a4d89a8d23173188c3ed81f54605281d4d8a704627d60238d",
+      "installMode": "copy",
+      "skillPath": "skills/trial-reels/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
+      "sourceType": "github"
+    },
+    "tutorial-screen": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "f4307999380a8c7081bb5278b45bb821adce4c85ef536167e1dad3a26f308342",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/tutorial-screen/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "tutorial-steps": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "3a55de42be519355fabeb7b2b358e77a595f616ec24b92797c882a601e0f3a9b",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/tutorial-steps/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "ugc-ad-kit": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "bee52842250badc8e18068361229313c72c16837de39d88035593285e697ef15",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/ugc-ad-kit/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "ugc-ad-matrix": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "56d4496b74fb8263f277d9e066f2f0d2fae79dde98312a4d78c4530c3010ffb0",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/ugc-ad-matrix/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "versions-review": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "17fa553c81d32037f309a8c39e615dab127c257f7a77dbe7a348509a1e91b767",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/versions-review/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "vhs-tape": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "a0778a5176f6d8fb41150d2c3b91ba2adc2fb9ac7bd8ba561735c645d96c10a8",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/vhs-tape/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "video": {
       "commit": "dcb684f238c6217c7e6e6e96195d1b25def9a998",
       "computedHash": "3c5486021c637c45bc56ba74682d9483f7d05ae17705bd533b5f2e28b025f3f7",
       "installMode": "copy",
       "skillPath": "plugins/remocn/skills/video/SKILL.md",
       "source": "Remocn/remocn",
+      "sourceType": "github"
+    },
+    "video-clone": {
+      "commit": "0c3bfa108fbd1eb096756d7e863c85240aec08fa",
+      "computedHash": "8327c9aaf76c787103827401809289ff65103716c20c32f5b63c661abfb6c8fb",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/video-clone/SKILL.md",
+      "source": "edenfunf/reelmimic",
+      "sourceType": "github"
+    },
+    "video-director": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "73baff9f63eacfbf21ab0edec82462fc9bcd8d99f42a294b67f8e4a53dc4b894",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/video-director/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
       "sourceType": "github"
     },
     "video-editing-skill": {
@@ -2048,12 +2408,52 @@
       "source": "appariciojunior/video-editor-skills",
       "sourceType": "github"
     },
+    "video-essay": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "818e03b9006dee8ebbaf688b762e858fbf194f695e37a4cd429053325645e3fc",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/video-essay/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "video-studio": {
       "commit": "983d0fed46bd9359b4aa08a5570583a65b38cd9a",
       "computedHash": "5e1535d47827a8dbf30f88d16541a7f7b4cfce715cbd4fd7d5ad69e381b9cf46",
       "installMode": "copy",
       "skillPath": "skills/video-studio/SKILL.md",
       "source": "playlikeboy/video-studio",
+      "sourceType": "github"
+    },
+    "video-studio-core": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "52c30bb4ea90510886f438eee37afd77315c11a3c84e050fb298d0af7318131c",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/video-studio-core/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "visual-notes": {
+      "commit": "beff6b868a8c1bdfad8661bd8a298497e75568a3",
+      "computedHash": "10223af8e23b179802cc9f44baa0c1c8e2ee5570c80183b842047266754ededc",
+      "installMode": "copy",
+      "skillPath": "skills/visual-notes/SKILL.md",
+      "source": "artemnovitckii/claude-editing-skills",
+      "sourceType": "github"
+    },
+    "vlog": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "15a393b68d1854755d8b5177da68b6482a751749ee5163368d4dc6ed2c0b928a",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/vlog/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "vlog-auto-edit": {
+      "commit": "b6429ab550a64c595dc68d42c47cf2b489a50619",
+      "computedHash": "7deed581b888e8921dafdd1384cabc7615d78c28e40857f34aa5f8483a28a27d",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "znyupup/ai-video-editing-skill",
       "sourceType": "github"
     },
     "vlog-pacing": {
@@ -2080,12 +2480,60 @@
       "source": "heygen-com/hyperframes-community-skills",
       "sourceType": "github"
     },
+    "vox-pop": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "eacb18a7045a6191990ed15a2ac3fcce9702a1ee74d8ec1899261916f5ac5f59",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/vox-pop/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "wedding-highlight": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "4ff42835a998eba47a3d5cc9fccf68e52cdeec54705a6e7b2e773568bf059ee6",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/wedding-highlight/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "wedding-india": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "dc3d67097a828031a5cf8dd7e1738c945d0d563eb8bf6e1cc9d02f6b9bffd5ca",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/wedding-india/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
+    "whiteboard": {
+      "commit": "0c3bfa108fbd1eb096756d7e863c85240aec08fa",
+      "computedHash": "167b2e2d7a06183c5c464d219c2deaf9611324d996da651653842a2253830194",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/whiteboard/SKILL.md",
+      "source": "edenfunf/reelmimic",
+      "sourceType": "github"
+    },
+    "whiteboard-host": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "b59bf1ca21de393cf0a8cce040532c9a8474dbb0d1c042d3c312610fe4ebfe9f",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/whiteboard-host/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
+      "sourceType": "github"
+    },
     "x-posting-license": {
       "commit": "ba7a0bb6d3567d124c51f6074625043bfe0b32eb",
       "computedHash": "4d6f5cd536a9eac196e207654d793466fa5f3683c63bb714d95e535ccbca6707",
       "installMode": "copy",
       "skillPath": "skills/x-posting-license/SKILL.md",
       "source": "heygen-com/hyperframes-community-skills",
+      "sourceType": "github"
+    },
+    "y2k-chrome": {
+      "commit": "f8fd2480141a22c5784eb5ab9c02472f2a0b8d62",
+      "computedHash": "bff3fc638ad2da73762d58e7bfb06378864a816856d756e3ab4b0d1118f529d2",
+      "installMode": "copy",
+      "skillPath": "plugins/video-studio/skills/y2k-chrome/SKILL.md",
+      "source": "Viprasol-Tech/claude-video-editing-skills",
       "sourceType": "github"
     },
     "youtube-export": {

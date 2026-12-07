@@ -6,6 +6,8 @@
       "args": [
         "--from",
         "claudetube[mcp]",
+        "--with",
+        "mcp<2",
         "claudetube-mcp"
       ],
       "env": {}
@@ -22,21 +24,6 @@
       "type": "http",
       "url": "https://mcp.invideo.io/mcp"
     },
-    "comfyui-docker": {
-      "type": "stdio",
-      "command": "docker",
-      "args": [
-        "run",
-        "-i",
-        "--rm",
-        "--pull",
-        "always",
-        "-e",
-        "COMFYUI_URL=http://host.docker.internal:8000",
-        "ghcr.io/shawnrushefsky/comfyui-mcp:latest"
-      ],
-      "env": {}
-    },
     "fcpxml": {
       "type": "stdio",
       "command": "uvx",
@@ -46,6 +33,17 @@
       "env": {
         "FCP_PROJECTS_DIR": "${HOME}/Movies"
       }
+    },
+    "kinocut": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "kinocut==2.2.0",
+        "kino",
+        "--mcp"
+      ],
+      "env": {}
     }
   }
 }

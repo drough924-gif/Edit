@@ -7,24 +7,64 @@ This is a cleaned-up, deduplicated version of the "Claude Video & Animation Mast
 - Commands starting with `/plugin` are typed **inside Claude Code**. Everything else runs in a terminal.
 - Plugins and skills run third-party code on your machine, so read a repo before you install it.
 
-## ✅ Installed in this repo
+## 📱 Using it from your phone
 
-Everything below is installed **at project level**. Open Claude Code in this folder and the tools load, whether that's a cloud session or a clone on your own computer.
+Open a **Claude Code cloud session** on this repo in your **Ultra** environment, then just talk to Claude. Its saved setup script reinstalls the whole editing toolkit whenever a fresh cloud container starts.
+
+1. **Give Claude the footage.** Paste a link (YouTube, TikTok, Instagram, X, Vimeo…) or upload a video.
+2. **Say what you want.** For example: *"make this a captioned 9:16 reel"*, *"cut the dead air and ums"*, *"find the 5 best clips for Shorts"*, *"add sound effects"*, *"make a Kurzgesagt-style explainer about X"*.
+3. **Claude edits in the cloud** and sends the finished MP4 back to your phone.
+
+Some sites (YouTube especially) sometimes block downloads from cloud servers. If a link fails, upload the file instead.
+
+## ✅ Installed in this repo
 
 | What | Where it lives | Count |
 |---|---|---|
-| Claude Code plugins | `.claude/settings.json` (enabled plugins + their marketplaces) | 14 (13 + Brief2MP4's `brief2motion` dependency) |
-| Skills | `.claude/skills/` (tracked in `skills-lock.json`) | 262 |
-| MCP servers | `.mcp.json`, plus the MCP servers bundled in the plugins | 6 (+ 8 from plugins) |
-| Standalone apps | `tools/` (git submodules) | 6 |
+| Claude Code plugins | `.claude/settings.json` | 14 |
+| Skills | `.claude/skills/` (tracked in `skills-lock.json`) | 318 (plus about 120 more inside the plugins) |
+| MCP servers | `.mcp.json`, plus 8 bundled in the plugins | 6 |
+| Cloud editing engine | installed by the Ultra environment's setup script ([`scripts/cloud-setup.sh`](scripts/cloud-setup.sh)) | 13 tools |
+| Desktop-only apps | `tools/` (git submodules) | 6 |
 
-**Plugins:** MCP Video Analyzer, Claude Video Vision, Claude Video (`/watch`), Earshot, HyperFrames, Claude Animation Skills, After Effects, Brief2MP4, Premiere Pro MCP, DaVinci Resolve MCP (Studio), Descript, FFmpeg Self-Checking, ComfyUI (artokun).
+**Cloud editing engine:** FFmpeg, yt-dlp (downloads from 1,500+ sites), auto-editor (cuts silence), PySceneDetect (finds cuts), Whisper (faster-whisper CLI) and WhisperX (the backend for `/watch`), Demucs (splits a song into vocals and instruments), rembg (removes backgrounds), Earshot (sound effects), Manim with LaTeX, Blender 5.3 (headless 3D), ImageMagick and SoX.
 
-**Skills:** Remotion (14), Claude Remotion Skill, Remocn (5), HyperFrames Community (8), Manim (3), Lottie, Reanimate, Blender (3), Three.js (13), Resolve Claude Skills by ChaiWithJai (11), Resolve first-pass editor by appariciojunior (12), Talking-Head Auto-Editor, Video Editing Effects, Scenario Labs (185), Take One, Video Studio, Explainroo.
+**Plugins:** MCP Video Analyzer, Claude Video Vision, Claude Video (`/watch`), Earshot, HyperFrames, Claude Animation Skills, After Effects, Brief2MP4 (plus its `brief2motion` dependency), Premiere Pro MCP, DaVinci Resolve MCP, Descript, FFmpeg Self-Checking, ComfyUI.
 
-**MCP servers in `.mcp.json`:** `claudetube`, `fcpxml` (Final Cut Pro via FCPXML), `remocn`, `scenario`, `invideo`, `comfyui-docker`.
+**MCP servers in `.mcp.json`:** `kinocut` (about 80 FFmpeg editing operations: trim, merge, captions, effects, audio, shorts and QC), `claudetube`, `fcpxml` (Final Cut Pro), `remocn`, `scenario`, `invideo`.
 
-**Standalone apps in `tools/`:** OpenMontage, Agent Video Toolkit, SpliceKit (Final Cut Pro), DaVinci Resolve MCP (Free), CapCut/OpenCut MCP, SAM 2.
+**Skills from the original list:** Remotion (14), Claude Remotion Skill, Remocn (5), HyperFrames Community (8), Manim (3), Lottie, Reanimate, Blender (3), Three.js (13), Resolve skills by ChaiWithJai (11), Resolve first-pass editor by appariciojunior (12), Talking-Head Auto-Editor, Video Editing Effects, Scenario Labs (95 video, image and audio skills), Take One, Video Studio, Explainroo.
+
+### Replacements for tools that didn't exist
+
+| Missing tool | Replaced with |
+|---|---|
+| Melvynx Video Agent Skills | [Lemo OpusCar](https://github.com/lemomo-ai/lemo-opuscar) (99 film styles, 26k★) and [Hypit](https://github.com/hypit-ai/hypit) (clones viral videos, 32k★) |
+| Meta Edits MCP (Instagram's reels editor) | [Claude Shorts](https://github.com/AgriciDaniel/claude-shorts) (long video to shorts), [Ghost Editor](https://github.com/kurbaitaev/ghost-editor) (raw phone take to finished reel, 19 styles) and [Viprasol Video Editing Skills](https://github.com/Viprasol-Tech/claude-video-editing-skills) (95 reels, shorts and YouTube styles) |
+| Motion Graphics + Raw Footage Hybrid | [Talking-Head Editor](https://github.com/griffinwooldridge/talking-head-editor), [Motion Skill](https://github.com/derek-zhuolin/motion-skill) and [Barty-Bart Motion Graphics](https://github.com/Barty-Bart/motion-graphics) (motion B-roll, object separation, SFX) |
+| `antipaster` / `ivdezine` | Already covered by SpliceKit and FCPXML (Final Cut Pro) and the official InVideo MCP |
+
+### Extra tools added to make the editor stronger
+
+[Kinocut](https://github.com/KyaniteLabs/kinocut) (FFmpeg MCP), [OpenMotion](https://github.com/nexu-io/openmotion) (reference video to editable motion graphics, 19k★), [OneTake](https://github.com/feitangyuan/onetake) (one-shot motion films), [Motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing), [Motion Video Kit](https://github.com/echris6/motion-video-kit), [Claude Editing Skills](https://github.com/artemnovitckii/claude-editing-skills) (11 talking-head styles), [Bang Motion](https://github.com/bangtutorial/bang-motion), [ReelMimic](https://github.com/edenfunf/reelmimic) (clones a video's style: anime, paper-cutout, pixel art, whiteboard…), [AI Vlog Editing](https://github.com/znyupup/ai-video-editing-skill), [BaoCut](https://github.com/JimLiu/baocut) (transcribe, translate, dub, cut), [OpenChatCut](https://github.com/0xsline/OpenChatCut) and [FireRed OpenStoryline](https://github.com/FireRedTeam/FireRed-OpenStoryline).
+
+### Things to know
+
+- **Desktop-only tools:** Premiere Pro, DaVinci Resolve, Final Cut Pro (SpliceKit and `fcpxml` live mode) and CapCut need those apps installed on a computer. From your phone they won't connect; the Resolve plugin shows as "failed to connect", which is expected. The full list of skills above works in the cloud.
+- **Sign-in needed:** Descript, InVideo, Scenario, OpenMotion and Hypit use their own accounts. Run `/mcp` to sign in.
+- **Fixes made here:**
+  - ClaudeTube is pinned to `mcp<2` (it broke on the new MCP library).
+  - Earshot is installed from its GitHub repo. The PyPI package named `earshot` is a different project.
+  - `/watch` uses WhisperX's bundled Pyannote voice detector instead of Silero. Silero needs a github.com page that cloud sessions block.
+  - The `comfyui-docker` server was removed. The ComfyUI plugin covers it and can use RunPod's cloud GPUs.
+- **Trimmed:**
+  - 89 Scenario skills for game engines and 3D apps (Unity, Unreal, Godot, Roblox, Maya, ZBrush, 3ds Max), plus 6 OpenMotion developer skills. None of them edit video, and too many skills make Claude Code drop skill descriptions. To get the Scenario ones back: `npx skills add scenario-labs/skills -s '*' -a claude-code -y --copy`.
+  - Screenwriting skills (TV and film dramaturgy) were left out for the same reason.
+- **Security scans:** the skills installer flagged some skills (Snyk and Socket). The CRITICAL ones were checked by hand:
+  - Video Editing Effects: one line runs an optional local file that isn't shipped.
+  - OpenMotion: uploads your media to its own cloud service.
+  - Socket's "AI anomaly" warnings: no malicious commands were found in those files.
+- **Not added:** a Pexels or Pixabay stock-footage MCP. It needs a free API key, so ask if you want it.
 
 ### Using it on your computer
 
@@ -33,29 +73,15 @@ git clone --recursive https://github.com/drough924-gif/Edit.git
 cd Edit
 claude
 ```
-When Claude Code opens, it asks you to **trust the folder**, **install the plugins** from their marketplaces and **approve the MCP servers**. Say yes to each. Descript, InVideo, Scenario and Remocn then ask you to sign in the first time you use them (run `/mcp`).
+Say yes when Claude Code asks you to trust the folder, install the plugins and approve the MCP servers. You need Node 22+, ffmpeg, Python 3.10+ and [uv](https://docs.astral.sh/uv/).
 
-Common requirements: **Node 22+, ffmpeg, Python 3.10+ and [uv](https://docs.astral.sh/uv/)**. Docker is only needed for `comfyui-docker`.
-
-### Tools that need extra steps on your own computer
-
-These drive desktop apps or are full apps of their own, so they can't run in a cloud session:
-
-- **Premiere Pro / DaVinci Resolve (Studio) / Final Cut Pro (`fcpxml`)**: the app has to be installed and open. `fcpxml` reads projects from `~/Movies`.
-- **SpliceKit** (`tools/SpliceKit`, macOS only): follow its README. It patches a *copy* of Final Cut Pro.
-- **DaVinci Resolve MCP, Free** (`tools/davinci-resolve-mcp-free`): run `pip install -r requirements.txt` in that folder, then:
-  `claude mcp add davinci-resolve-free -- python tools/davinci-resolve-mcp-free/src/resolve_mcp_bridge.py`
-- **CapCut / OpenCut MCP** (`tools/capcut-opencut-mcp`): run `npm install && npm run build`, then its installer (see its `docs/GETTING-STARTED.md`).
-- **OpenMontage** (`tools/OpenMontage`): `cd tools/OpenMontage && make setup`, then run `claude` inside that folder.
-- **Agent Video Toolkit** (`tools/agent-video-toolkit`): `cd tools/agent-video-toolkit && uv sync`, run `claude` there, then `/setup` and `/video`.
-- **SAM 2** (`tools/sam2`): `pip install -e tools/sam2`, then download the checkpoints (see its README).
-
-### Notes from the install
-
-- **Security scan:** the skills installer runs a scan (Snyk) on each skill. Most got MEDIUM warnings. **Video Editing Effects** got **CRITICAL**, and the cause is one line in `scripts/fx.py`: it runs an optional `fx_private.py` file if one sits next to it. That file isn't shipped (the repo's `.gitignore` excludes it), so nothing extra runs. I kept the skill installed.
-- **Scenario Labs installed 185 skills**, far more than the "23" in the original list. Together with the rest that makes 262 skills, which is a lot for Claude Code to list in every session. Remove any you don't need with `npx skills remove <name>`.
-- **HyperFrames:** the installer warned about Git LFS files, but they're only test fixtures. The plugin itself is fine.
-- **Not installed:** Melvynx, Meta Edits and the Motion Graphics + Raw Footage Hybrid skill (no repo found; see [Could not verify](#could-not-verify)).
+Desktop-only apps in `tools/`:
+- **SpliceKit** (macOS): follow its README. It patches a *copy* of Final Cut Pro.
+- **Resolve Free MCP**: run `pip install -r requirements.txt`, then `claude mcp add davinci-resolve-free -- python tools/davinci-resolve-mcp-free/src/resolve_mcp_bridge.py`.
+- **CapCut/OpenCut MCP**: run `npm install && npm run build`, then its installer.
+- **OpenMontage**: run `make setup`, then `claude` in that folder.
+- **Agent Video Toolkit**: run `uv sync`, then `claude` in that folder, then `/setup` and `/video`.
+- **SAM 2**: run `pip install -e tools/sam2`, then download its checkpoints.
 
 ---
 
@@ -318,7 +344,7 @@ npx skills add playlikeboy/video-studio
 
 ## Could not verify
 
-These names from the original list did not lead to any public repo I could confirm:
+These names from the original list did not lead to any public repo I could confirm. Each one now has a replacement (see [Replacements](#replacements-for-tools-that-didnt-exist)).
 
 | Original entry | What I found |
 |---|---|
