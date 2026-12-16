@@ -3,3 +3,4 @@ assets/mc/
 # render output (frames are huge; the final MP4 is copied to deliverables/)
 out/
 *.blend1
+__pycache__/

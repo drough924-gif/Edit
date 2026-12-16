@@ -18,7 +18,7 @@ WANT = [
     "block/spruce_log.png", "block/spruce_log_top.png", "block/spruce_leaves.png",
     "block/gravel.png", "block/calcite.png", "block/coarse_dirt.png",
     "environment/celestial/sun.png", "environment/celestial/moon/full_moon.png",
-    "environment/snow.png", "environment/clouds.png",
+    "environment/clouds.png",
 ]
 
 
@@ -37,10 +37,15 @@ def main():
     if hashlib.sha1(jar).hexdigest() != client["sha1"]:
         sys.exit("checksum mismatch, aborting")
     os.makedirs(OUT, exist_ok=True)
+    seen = set()
     with zipfile.ZipFile(io.BytesIO(jar)) as z:
         for rel in WANT:
             data = z.read("assets/minecraft/textures/" + rel)
-            with open(os.path.join(OUT, os.path.basename(rel)), "wb") as f:
+            name = os.path.basename(rel)
+            if name in seen:
+                sys.exit(f"two textures would both be saved as {name}")
+            seen.add(name)
+            with open(os.path.join(OUT, name), "wb") as f:
                 f.write(data)
     try:  # normalise palette / grey+tRNS PNGs to plain RGBA so every renderer reads alpha the same
         from PIL import Image

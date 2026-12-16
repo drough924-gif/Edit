@@ -28,6 +28,7 @@ CAM_HEIGHT = 1.55
 CAM_TILT = 3.5       # degrees looking down
 CAM_LEAD = 0.42      # camera sits this far ahead of him, so he is a touch left of centre
 LENS = 32.0
+FRAME_TOP_EL = math.degrees(math.atan(10.125 / LENS)) - CAM_TILT   # elevation of the frame's top edge
 
 
 def smoothstep(a, b, x):
@@ -102,10 +103,10 @@ class Track:
 # camera (+Y), positive = to the right (+X). The sun arcs from behind the
 # camera, over the top, and sets just left of frame centre.
 SUN_KEYS = [
-    (0.0, 168, 46), (2.5, 150, 62), (4.5, 60, 52), (6.5, 6, 25),
-    (8.0, -10, 13), (9.6, -15, 5.5), (11.0, -18, -0.5), (12.4, -20, -6), (14.5, -22, -12), (17.0, -23, -16),
+    (0.0, 125, 38), (3.0, 95, 32), (5.5, 40, 22), (7.5, -5, 13), (9.0, -14, 7),
+    (10.2, -17, 2.5), (11.0, -19, -0.5), (12.2, -21, -5), (14.0, -23, -10), (17.0, -25, -15),
 ]
-MOON_KEYS = [(0.0, 26, -14), (10.2, 24, -6), (12.0, 23, 1.5), (14.0, 21, 7.0), (17.0, 19, 10.5)]
+MOON_KEYS = [(0.0, 24, -14), (10.2, 22, -6), (12.0, 20, 1.5), (14.0, 18, 5.5), (17.0, 16, 8.5)]
 
 
 def _dir(az, el):

@@ -183,8 +183,10 @@ def fog_group():
 FOG = fog_group()
 
 
-def new_mat(name):
+def new_mat(name, emissive=False):
     m = bpy.data.materials.new(name)
+    # the fog term is an emission closure; keep it out of light sampling (only camera rays see it)
+    m.cycles.emission_sampling = "AUTO" if emissive else "NONE"
     nt = m.node_tree
     for n in list(nt.nodes):
         nt.nodes.remove(n)
@@ -355,19 +357,28 @@ s1, s2, s3 = (sstep(b - 3, b + 3, bx) for b in (B_ICE, B_SLOPE, B_GROVE))
 W = np.stack([1 - s1, s1 * (1 - s2), s2 * (1 - s3), s3])          # plains, ice, slopes, grove
 
 behind = sstep(4.5, 13.0, GY)
-h_pl = 0.5 + 1.3 * fbm(GX / 26, GY / 26, 10) + np.clip(GY - 22, 0, None) * 0.11
-h_ic = 0.4 + 0.9 * fbm(GX / 20, GY / 20, 20) + np.clip(GY - 32, 0, None) * 0.07
-cap = 19 + 7 * fbm(GX / 30, 0.5, 31)
-h_sl = np.minimum((GY - 4.5) * 1.05 + 3.0 * fbm(GX / 11, GY / 11, 30), cap) + np.clip(GY - 28, 0, None) * 0.3
-h_gr = np.minimum(1.0 + 2.6 * fbm(GX / 16, GY / 16, 40) + np.clip(GY - 16, 0, None) * 0.22, 15)
-h_near = behind * (W[0] * h_pl + W[1] * h_ic + W[2] * h_sl + W[3] * h_gr)
-h_near *= 1 - sstep(95, 120, GY)
-mount = sstep(88, 140, GY) * (5 + 31 * ridged(GX / 85, GY / 85, 50)) + sstep(150, 280, GY) * 10
-H = np.maximum(np.round(np.maximum(h_near, mount)), 0).astype(int)
+fade = 1 - sstep(95, 120, GY)
+# snowy plains: flat with soft swells and a few low hills further back
+h_pl = behind * np.clip(0.3 + 1.2 * fbm(GX / 30, GY / 30, 10) + np.clip(GY - 34, 0, None) * 0.06, 0, None)
+# ice spikes: flat snow field
+h_ic = behind * np.clip(0.2 + 0.7 * fbm(GX / 22, GY / 22, 20), 0, None)
+# snowy slopes: the path runs along a ridge; the land falls away into a valley and climbs
+# again into wide snowy slopes, so the sunset sky stays open above them
+edge = 3.6 + 1.4 * Perlin(31)(GX / 9, 0.3)
+down = np.clip((GY - edge) * 1.25, 0, None)
+valley = np.minimum(down, 22 + 2.0 * fbm(GX / 14, GY / 14, 32))
+far_rise = np.clip(GY - 58, 0, None) * 0.62 * (0.55 + 0.9 * ridged(GX / 38, GY / 55, 33))
+mounds = 2.4 * np.clip(fbm(GX / 6, GY / 6, 35), 0, None) * (1 - sstep(3.5, 9, GY)) * sstep(1.5, 3.5, GY)
+h_sl = -valley + np.minimum(far_rise, 60) + mounds
+# grove: rolling forest floor rising gently
+h_gr = behind * np.minimum(0.8 + 2.4 * fbm(GX / 16, GY / 16, 40) + np.clip(GY - 16, 0, None) * 0.2, 14)
+h_near = W[0] * h_pl * fade + W[1] * h_ic * fade + W[2] * h_sl + W[3] * h_gr * fade
+mount = sstep(100, 165, GY) * (4 + 24 * ridged(GX / 85, GY / 85, 50)) + sstep(170, 300, GY) * 8
+far = (mount >= h_near) & (GY > 100)
+H = np.round(np.where(far, mount, h_near)).astype(int)
 H[:, J + 0.5 < 2.5] = 0                                            # path + foreground stay flat
 
 biome = np.argmax(W + 0.18 * Perlin(7)(GX / 3.1, GY / 3.1)[None], axis=0)
-far = mount >= h_near
 pad = np.pad(H, 1, mode="edge")
 steep = np.max(np.abs(np.stack([pad[2:, 1:-1], pad[:-2, 1:-1], pad[1:-1, 2:], pad[1:-1, :-2]]) - H[None]), axis=0)
 n_small = Perlin(8)(GX / 4.3, GY / 4.3)
@@ -376,8 +387,8 @@ n_patch = fbm(GX / 9, GY / 9, 9, 3)
 TOP = np.full(H.shape, GRASS_SNOW)
 TOP[biome == 1] = SNOW
 TOP[biome == 2] = SNOW
-TOP[(biome == 2) & (n_patch > 0.25)] = POWDER
-TOP[(biome == 2) & (steep >= 3) & (n_small > -0.3)] = STONE
+TOP[(biome == 2) & (n_patch > 0.2)] = POWDER
+TOP[(biome == 2) & (steep >= 3) & (n_small > 0.0)] = STONE
 TOP[(biome == 3) & (n_patch > 0.15)] = SNOW
 TOP[(biome == 3) & (n_patch > 0.45)] = POWDER
 TOP[far] = np.where(steep[far] >= 3, STONE, SNOW)
@@ -472,7 +483,7 @@ def ice_spike(x, y, height, radius):
     z0 = height_at(x, y)
     for z in range(-3, height):
         f = max(0.0, z) / height
-        r = radius * (1 - f) ** 1.25 + 0.35
+        r = radius * (1 - f) ** 1.6 + 0.25
         ri = int(math.ceil(r))
         for dx in range(-ri, ri + 1):
             for dy in range(-ri, ri + 1):
@@ -496,26 +507,69 @@ def blocks_moon(x, y, top):
     return abs(az - moon_az_end) < 9 and el > moon_el_end - 6.5
 
 
-# snowy plains: a few lone spruces
-for _ in range(26):
+# snowy plains: a few lone spruces and an igloo
+for _ in range(30):
     x = rnd.randint(-60, int(B_ICE) + 2)
-    y = rnd.randint(12, 85)
-    if rnd.random() < 0.85:
-        spruce(x, y, rnd.randint(5, 8), 2)
+    y = rnd.randint(11, 75)
+    if abs(x - 4) < 7 and y < 24:
+        continue
+    if rnd.random() < 0.8:
+        spruce(x, y, rnd.randint(5, 9), 2)
 
-# ice spikes
-for n in range(46):
-    x = rnd.randint(int(B_ICE) - 1, int(B_SLOPE) + 2)
-    y = rnd.randint(8, 90)
-    roll = rnd.random()
-    if roll < 0.12 and y > 22:
-        ice_spike(x, y, rnd.randint(30, 42), rnd.uniform(3.2, 4.2))
-    elif roll < 0.42:
-        ice_spike(x, y, rnd.randint(14, 26), rnd.uniform(2.0, 3.0))
-    else:
-        ice_spike(x, y, rnd.randint(5, 13), rnd.uniform(1.1, 2.0))
-for x in (int(B_ICE) + 7, int((B_ICE + B_SLOPE) / 2) + 5):   # two small ones close to the path
-    ice_spike(x, 5 + rnd.randint(0, 2), rnd.randint(4, 7), 1.1)
+
+def igloo(cx, cy):
+    z0 = height_at(cx, cy)
+    for dx in range(-4, 5):
+        for dy in range(-4, 5):
+            for dz in range(0, 5):
+                d = (dx * dx + dy * dy) / 3.7 ** 2 + (dz + 0.4) ** 2 / 4.3 ** 2
+                if 0.5 <= d <= 1.0:
+                    VOX[(cx + dx, cy + dy, z0 + dz)] = SNOW
+                elif d < 0.5:
+                    VOX.pop((cx + dx, cy + dy, z0 + dz), None)
+    for dy in (-4, -5):                                   # entrance tunnel facing the camera
+        for dx in (-1, 1):
+            for dz in (0, 1):
+                VOX[(cx + dx, cy + dy, z0 + dz)] = SNOW
+        VOX[(cx, cy + dy, z0 + 2)] = SNOW
+        for dz in (0, 1):
+            VOX.pop((cx, cy + dy, z0 + dz), None)
+    for dz in (0, 1):
+        VOX.pop((cx, cy - 3, z0 + dz), None)
+    for wx in (-4, 4):                                    # two ice windows
+        VOX[(cx + wx, cy, z0 + 1)] = PACKED_ICE
+
+
+igloo(4, 16)
+
+
+def visible_height(y):
+    """Tallest thing at depth y whose tip still sits inside the top of the frame."""
+    d = y + 0.5 - (0.5 - T.CAM_DIST)
+    return T.CAM_HEIGHT + d * math.tan(math.radians(T.FRAME_TOP_EL - 1.5))
+
+
+spikes = []
+
+
+def place_spike(x, y, h):
+    if any(math.hypot(x - a, y - b) < 2.5 + 0.08 * h for a, b in spikes):
+        return
+    spikes.append((x, y))
+    ice_spike(x, y, max(2, int(round(h))), 0.55 + 0.075 * h)
+
+
+lo, hi = int(B_ICE) + 1, int(B_SLOPE) - 2
+for _ in range(4):                                        # small ones near the path
+    y = rnd.randint(6, 11)
+    place_spike(rnd.randint(lo, hi), y, visible_height(y) * rnd.uniform(0.45, 0.75))
+for _ in range(26):                                       # the main field, tips mostly in frame
+    y = rnd.randint(12, 45)
+    place_spike(rnd.randint(lo - 2, hi + 2), y, visible_height(y) * rnd.uniform(0.55, 1.12))
+for _ in range(22):                                       # tall ones far back
+    y = rnd.randint(45, 100)
+    place_spike(rnd.randint(lo - 12, hi + 12), y, visible_height(y) * rnd.uniform(0.6, 1.1))
+log(f"ice spikes: {len(spikes)}")
 
 # grove: dense, tall spruces (kept off the path and out of the moon window)
 gx = int(B_GROVE) - 6
@@ -526,7 +580,8 @@ while gx < 175:
         y = gy + rnd.randint(-1, 1)
         if x >= B_GROVE - 6 + rnd.randint(-2, 2) and rnd.random() < 0.82:
             trunk = rnd.randint(8, 13)
-            if not blocks_moon(x, y, height_at(x, y) + trunk + 1):
+            clearing = abs(x - X_END) < 4.5 and y < 13
+            if not clearing and not blocks_moon(x, y, height_at(x, y) + trunk + 1):
                 spruce(x, y, trunk, 3 if trunk > 10 else 2)
         gy += rnd.randint(4, 6)
     gx += rnd.randint(4, 5)
@@ -829,7 +884,7 @@ MOON = bpy.data.objects.new("Moon", moon_data)
 FX.objects.link(MOON)
 MOON.rotation_mode = "QUATERNION"
 channels(MOON, "rotation_quaternion", quats_facing(MOON_D))
-MOON_POWER = 0.55 * sstep(-1.0, 6.0, MOON_EL) * sstep(10.5, 13.5, TIMES)
+MOON_POWER = 6.0 * sstep(-1.0, 5.0, MOON_EL) * sstep(10.5, 13.0, TIMES)
 channel(moon_data, "energy", 0, MOON_POWER)
 
 # cool fill from behind the camera: moonlight bouncing off the snow at night
@@ -843,6 +898,7 @@ FILL.parent = RIG
 FILL.location = (0.0, -5.0, 0.6)
 FILL.rotation_euler = (math.radians(95), 0, 0)
 FILL.visible_camera = False
+FILL.visible_glossy = False
 channel(fill_data, "energy", 0, 60.0 * sstep(12.0, 14.5, TIMES))
 
 
@@ -859,7 +915,7 @@ def sky_sprite(name, tex, core_deg, dist, dirs, power):
     v = np.array([(-hw, -hw, 0), (hw, -hw, 0), (hw, hw, 0), (-hw, hw, 0)], np.float32)
     uv = np.array([(x0 / w, y0 / h), (x1 / w, y0 / h), (x1 / w, y1 / h), (x0 / w, y1 / h)], np.float32)
     ob = mesh_from_quads(name, v, uv, FX)
-    m, N, L = new_mat(name + "Mat")
+    m, N, L = new_mat(name + "Mat", emissive=True)
     tx = N.new("ShaderNodeTexImage"); tx.image = im; tx.interpolation = "Closest"; tx.extension = "CLIP"
     em = N.new("ShaderNodeEmission")
     st = N.new("ShaderNodeValue"); st.name = "Power"; st.outputs[0].default_value = 1.0
@@ -895,7 +951,7 @@ sky.sky_type = "MULTIPLE_SCATTERING"
 sky.sun_disc = False
 sky.altitude = 1800.0
 sky.air_density = 1.0
-sky.aerosol_density = 1.3
+sky.aerosol_density = 1.0
 sky_str = wn.new("ShaderNodeValue"); sky_str.name = "SkyStrength"
 sky_mul = wn.new("ShaderNodeVectorMath"); sky_mul.operation = "SCALE"
 wl.new(sky.outputs["Color"], sky_mul.inputs[0]); wl.new(sky_str.outputs[0], sky_mul.inputs["Scale"])
@@ -903,8 +959,8 @@ sep = wn.new("ShaderNodeSeparateXYZ"); wl.new(nrm.outputs[0], sep.inputs[0])
 zr = wn.new("ShaderNodeMapRange"); zr.inputs["From Min"].default_value = 0.0; zr.inputs["From Max"].default_value = 0.55
 wl.new(sep.outputs["Z"], zr.inputs["Value"])
 grad = wn.new("ShaderNodeMix"); grad.data_type = "RGBA"
-grad.inputs["A"].default_value = (0.018, 0.028, 0.065, 1)   # horizon
-grad.inputs["B"].default_value = (0.003, 0.006, 0.020, 1)   # zenith
+grad.inputs["A"].default_value = (0.0060, 0.0095, 0.022, 1)  # horizon
+grad.inputs["B"].default_value = (0.0010, 0.0020, 0.0065, 1) # zenith
 wl.new(zr.outputs[0], grad.inputs["Factor"])
 night_v = wn.new("ShaderNodeValue"); night_v.name = "Night"
 night_mul = wn.new("ShaderNodeVectorMath"); night_mul.operation = "SCALE"
@@ -935,16 +991,68 @@ add1 = wn.new("ShaderNodeVectorMath"); add1.operation = "ADD"
 wl.new(sky_mul.outputs[0], add1.inputs[0]); wl.new(night_mul.outputs[0], add1.inputs[1])
 add2 = wn.new("ShaderNodeVectorMath"); add2.operation = "ADD"
 wl.new(add1.outputs[0], add2.inputs[0]); wl.new(star4.outputs[0], add2.inputs[1])
+
+
+def wm(op, a, b=None, clamp=False):
+    m = wn.new("ShaderNodeMath"); m.operation = op; m.use_clamp = clamp
+    for i, x in enumerate((a, b)):
+        if x is None:
+            continue
+        if isinstance(x, (int, float)):
+            m.inputs[i].default_value = x
+        else:
+            wl.new(x, m.inputs[i])
+    return m.outputs[0]
+
+
+# aurora: soft green curtains with violet tops, drifting slowly, only in front of the camera
+az = wm("ARCTAN2", sep.outputs["X"], sep.outputs["Y"])
+el = wm("ARCSINE", sep.outputs["Z"])
+a_time = wn.new("ShaderNodeValue"); a_time.name = "AuroraTime"
+wave_in = wn.new("ShaderNodeCombineXYZ")
+wl.new(wm("MULTIPLY", az, 1.3), wave_in.inputs[0]); wl.new(a_time.outputs[0], wave_in.inputs[1])
+wave = wn.new("ShaderNodeTexNoise"); wave.noise_dimensions = "2D"
+wave.inputs["Scale"].default_value = 1.0; wave.inputs["Detail"].default_value = 1.0
+wl.new(wave_in.outputs[0], wave.inputs["Vector"])
+base_el = wm("MULTIPLY_ADD", wave.outputs["Fac"], 0.22)        # curtain foot between ~6 and ~18 degrees
+base_el.node.inputs[2].default_value = 0.0
+rel = wm("SUBTRACT", el, base_el)
+foot = wm("SMOOTH_MIN", wm("MULTIPLY", rel, 60.0), 1.0)        # sharp lower edge
+foot.node.inputs[2].default_value = 0.4
+foot_c = wm("MAXIMUM", foot, 0.0)
+rise = wm("EXPONENT", wm("MULTIPLY", wm("MAXIMUM", rel, 0.0), -7.0))
+curtain = wm("MULTIPLY", foot_c, rise)
+ray_in = wn.new("ShaderNodeCombineXYZ")
+wl.new(wm("ADD", wm("MULTIPLY", az, 26.0), wm("MULTIPLY", wave.outputs["Fac"], 4.0)), ray_in.inputs[0])
+wl.new(wm("MULTIPLY", a_time.outputs[0], 3.0), ray_in.inputs[1])
+rays = wn.new("ShaderNodeTexNoise"); rays.noise_dimensions = "2D"
+rays.inputs["Scale"].default_value = 1.0; rays.inputs["Detail"].default_value = 2.0
+wl.new(ray_in.outputs[0], rays.inputs["Vector"])
+streak = wm("POWER", rays.outputs["Fac"], 2.2)
+front = wm("SUBTRACT", 1.0, wm("MULTIPLY", wm("ABSOLUTE", az), 1.15), clamp=True)
+amount = wn.new("ShaderNodeValue"); amount.name = "Aurora"
+glow = wm("MULTIPLY", wm("MULTIPLY", wm("MULTIPLY", curtain, streak), front), amount.outputs[0])
+tint_f = wm("MULTIPLY", wm("MAXIMUM", rel, 0.0), 4.0, clamp=True)
+tint = wn.new("ShaderNodeMix"); tint.data_type = "RGBA"
+tint.inputs["A"].default_value = (0.10, 1.0, 0.45, 1)
+tint.inputs["B"].default_value = (0.45, 0.25, 1.0, 1)
+wl.new(tint_f, tint.inputs["Factor"])
+aur = wn.new("ShaderNodeVectorMath"); aur.operation = "SCALE"
+wl.new(tint.outputs["Result"], aur.inputs[0]); wl.new(glow, aur.inputs["Scale"])
+add3 = wn.new("ShaderNodeVectorMath"); add3.operation = "ADD"
+wl.new(add2.outputs[0], add3.inputs[0]); wl.new(aur.outputs[0], add3.inputs[1])
 bg = wn.new("ShaderNodeBackground")
-wl.new(add2.outputs[0], bg.inputs["Color"])
+wl.new(add3.outputs[0], bg.inputs["Color"])
 wo = wn.new("ShaderNodeOutputWorld"); wl.new(bg.outputs[0], wo.inputs["Surface"])
 
 WT = world.node_tree
 channel(WT, 'nodes["Sky"].sun_elevation', 0, np.radians(SUN_EL))
 channel(WT, 'nodes["Sky"].sun_rotation', 0, np.unwrap(np.arctan2(SUN_D[:, 0], SUN_D[:, 1])))
-channel(WT, 'nodes["SkyStrength"].outputs[0].default_value', 0, 0.32 * np.ones(NF))
+channel(WT, 'nodes["SkyStrength"].outputs[0].default_value', 0, 0.045 * np.ones(NF))
 channel(WT, 'nodes["Night"].outputs[0].default_value', 0, NIGHT)
-channel(WT, 'nodes["Stars"].outputs[0].default_value', 0, 1.6 * sstep(11.2, 14.0, TIMES))
+channel(WT, 'nodes["Stars"].outputs[0].default_value', 0, 0.9 * sstep(11.2, 14.0, TIMES))
+channel(WT, 'nodes["Aurora"].outputs[0].default_value', 0, 0.12 * sstep(12.3, 15.0, TIMES))
+channel(WT, 'nodes["AuroraTime"].outputs[0].default_value', 0, 0.06 * TIMES)
 
 FOG_COL = interp_table([(0, (0.50, 0.62, 0.82)), (4.0, (0.55, 0.66, 0.85)), (6.5, (0.70, 0.68, 0.70)),
                         (8.5, (0.82, 0.56, 0.40)), (10.0, (0.62, 0.36, 0.30)), (11.3, (0.30, 0.20, 0.27)),
@@ -952,7 +1060,7 @@ FOG_COL = interp_table([(0, (0.50, 0.62, 0.82)), (4.0, (0.55, 0.66, 0.85)), (6.5
 channels(FOG, 'nodes["FogColor"].outputs[0].default_value', np.concatenate([FOG_COL, np.ones((NF, 1))], 1))
 channel(FOG, 'nodes["Density"].outputs[0].default_value', 0, np.interp(TIMES, [0, 8, 12, 17], [1 / 650, 1 / 560, 1 / 420, 1 / 380]))
 
-EXPOSURE = np.interp(TIMES, [0, 6, 9, 10.8, 12.2, 13.6, 17], [-0.35, -0.3, 0.0, 0.45, 1.2, 1.9, 2.1])
+EXPOSURE = np.interp(TIMES, [0, 6, 8.5, 10.2, 11.6, 13.0, 14.5, 17], [-0.4, -0.35, 0.0, 0.7, 1.5, 2.3, 2.75, 2.85])
 channel(SC, "view_settings.exposure", 0, EXPOSURE)
 log("lighting keyed")
 
@@ -975,7 +1083,7 @@ def snow_tree():
     N, L = ng.nodes, ng.links
     gi, go = N.new("NodeGroupInput"), N.new("NodeGroupOutput")
     size = Vector((90.0, 64.0, 28.0))
-    pts = N.new("GeometryNodePoints"); pts.inputs["Count"].default_value = 9000
+    pts = N.new("GeometryNodePoints"); pts.inputs["Count"].default_value = 14000
     rp = N.new("FunctionNodeRandomValue"); rp.data_type = "FLOAT_VECTOR"
     rp.inputs[0].default_value = (0, 0, 0); rp.inputs[1].default_value = size
     rp.inputs["Seed"].default_value = 3
@@ -1006,7 +1114,7 @@ def snow_tree():
     pos = N.new("GeometryNodeInputPosition")
     oi = N.new("GeometryNodeObjectInfo"); oi.inputs["Object"].default_value = RIG
     boxmin = N.new("ShaderNodeVectorMath"); boxmin.operation = "ADD"
-    L.new(oi.outputs["Location"], boxmin.inputs[0]); boxmin.inputs[1].default_value = (-45.0, -6.4, -3.0)
+    L.new(oi.outputs["Location"], boxmin.inputs[0]); boxmin.inputs[1].default_value = (-45.0, 3.5 - T.CAM_DIST - 0.5 + 0.5, -3.0)
     world_p = N.new("ShaderNodeVectorMath"); world_p.operation = "ADD"
     L.new(pos.outputs[0], world_p.inputs[0]); L.new(comb.outputs[0], world_p.inputs[1])
     rel = N.new("ShaderNodeVectorMath"); rel.operation = "SUBTRACT"
@@ -1020,7 +1128,7 @@ def snow_tree():
     cube = N.new("GeometryNodeMeshCube"); cube.inputs["Size"].default_value = (1, 1, 1)
     dens = N.new("ShaderNodeValue"); dens.name = "Density"; dens.outputs[0].default_value = 1.0
     gate = math("LESS_THAN", rnd_f(13, 0, 1), dens.outputs[0])
-    scl = math("MULTIPLY", gate, rnd_f(17, 0.035, 0.075))
+    scl = math("MULTIPLY", gate, rnd_f(17, 0.02, 0.045))
     rr = N.new("FunctionNodeRandomValue"); rr.data_type = "FLOAT_VECTOR"
     rr.inputs[0].default_value = (0, 0, 0); rr.inputs[1].default_value = (6.28, 6.28, 6.28); rr.inputs["Seed"].default_value = 19
     inst = N.new("GeometryNodeInstanceOnPoints")
