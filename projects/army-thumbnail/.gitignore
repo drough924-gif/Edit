@@ -1,0 +1,5 @@
+assets/mc/
+assets/sky/
+out/
+__pycache__/
+*.blend1
