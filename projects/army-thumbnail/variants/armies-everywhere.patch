@@ -1,0 +1,136 @@
+diff --git a/projects/army-thumbnail/scripts/build_scene.py b/projects/army-thumbnail/scripts/build_scene.py
+index 77d3b4b..adc5982 100644
+--- a/projects/army-thumbnail/scripts/build_scene.py
++++ b/projects/army-thumbnail/scripts/build_scene.py
+@@ -37,11 +37,12 @@ CFG = dict(
+     # sky and light
+     sky="16k", sky_strength=1.0, glow_az=1.5, sky_squash=2.2, sky_sat=1.35, sky_gamma=1.15,
+     sun_az=1.5, sun_el=4.5, sun_power=4.0,
+-    key_power=250.0, rim_power=250.0, fill_power=0.0, exposure=-1.0,
++    key_power=250.0, rim_power=250.0, fill_power=0.8, exposure=-1.0,
+     # world
+     mtn=150.0, snow=92.0, pass_w=70.0, treeline=80.0,
+     banner_scale=1.8,
+-    castle_y=290, army_y0=10.0, army_y1=262.0, spacing=1.2, road_w=3.0, army_gap=4.6,
++    castle_y=290, army_y0=10.0, army_y1=480.0, spacing=1.2, road_w=3.0, army_gap=4.6, army_face=78.0,
++    valley=1.25,
+     haze_k=0.0007, haze_start=25.0, haze_max=0.96, haze_gain=0.7, haze_knee=4.0,
+     beams=0.0, beam_x=0.535, beam_y=0.64, beam_len=0.35, beam_thr=2.0,
+     lite=0, seed=7,
+@@ -381,7 +382,7 @@ for (x, y, z), b in list(VOX.items()):
+         continue
+     r = rnd.random()
+     if z < LH - 1:                                     # step tops: turf, a little moss and rubble
+-        VOX[(x, y, z)] = "grass" if r < 0.72 else "mossy_cobblestone" if r < 0.84 else b
++        VOX[(x, y, z)] = "mossy_cobblestone" if r < 0.30 else "grass" if r < 0.42 else b
+     else:                                              # the lookout itself
+         VOX[(x, y, z)] = ("cobblestone" if r < 0.2 else "andesite" if r < 0.34 else "mossy_cobblestone"
+                           if r < 0.42 else "stone")
+@@ -389,8 +390,8 @@ log("spire blocks:", len(VOX))
+ 
+ # --- terrain: battlefield valley, wooded side hills, mountains behind the castle
+ hf = math.atan(18.0 / C["lens"])
+-TL = math.tan(hf - math.radians(C["cam_heading"])) * 0.90
+-TR = math.tan(hf + math.radians(C["cam_heading"])) * 0.86
++TL = math.tan(hf - math.radians(C["cam_heading"])) * C["valley"]     # level ground reaches past the frame
++TR = math.tan(hf + math.radians(C["cam_heading"])) * C["valley"]
+ CX, CY = C["cam_x"], C["cam_y"]
+ 
+ 
+@@ -758,25 +759,38 @@ def instancer(name, coll):
+ 
+ ARMY_C = collection("Armies")
+ sp = C["spacing"] * (2.0 if LITE else 1.0)
++# Soldiers stand on every bit of level ground the camera sees: from the foot of the spire to the
++# mountains, out past both frame edges, flanking the road up to the gate and around the castle.
++FOOTG = np.zeros(H.shape, bool)
++for (fx, fy) in FOOT:
++    i, j = fx - X0, fy - Y0
++    FOOTG[max(i - 1, 0):i + 2, max(j - 1, 0):j + 2] = True
++gx = np.arange(X0 + 1.0, X1 - 1.0, sp)
++gy = np.arange(C["army_y0"], min(C["army_y1"], Y1 - 1), sp)
++AX, AY = np.meshgrid(gx, gy, indexing="ij")
++AX = (AX + rng.uniform(-0.22, 0.22, AX.shape) * sp).ravel()
++AY = (AY + rng.uniform(-0.22, 0.22, AY.shape) * sp).ravel()
++wl, wr = math.tan(hf - math.radians(C["cam_heading"])), math.tan(hf + math.radians(C["cam_heading"]))
++keep = (AX > CX - wl * (AY - CY) - 6) & (AX < CX + wr * (AY - CY) + 6)       # inside the view, plus a rim
++AX, AY = AX[keep], AY[keep]
++ci = np.floor(AX).astype(int) - X0
++cj = np.floor(AY).astype(int) - Y0
++keep = (H[ci, cj] <= 1) & ~FOOTG[ci, cj] & (np.abs(AX) >= C["army_gap"])
++keep &= ~((np.abs(AX) < 56) & (AY > C["castle_y"] - 8))                       # the castle and behind it
++keep &= rng.random(AX.shape) > 0.03                                            # a few gaps in the ranks
++AX, AY, AZ = AX[keep], AY[keep], H[ci[keep], cj[keep]].astype(float)
+ total = 0
++# pose mix: mostly blades up (raised, cheering, on guard) so the crowd reads as an army from afar
++POSE_W = np.array([0.14, 0.30, 0.10, 0.20, 0.06, 0.20])
+ for army, side in (("Cyan", -1), ("Purple", 1)):
+-    P, V, Yw = [], [], []
+-    for y in np.arange(C["army_y0"], C["army_y1"], sp):
+-        lo, hi = (flat_left(y) + 4, -C["army_gap"]) if side < 0 else (C["army_gap"], flat_right(y) - 4)
+-        for x in np.arange(lo, hi, sp):
+-            if rnd.random() < 0.03:
+-                continue
+-            px = x + rnd.uniform(-0.22, 0.22) * sp
+-            py = y + rnd.uniform(-0.22, 0.22) * sp
+-            if any((math.floor(px) + i, math.floor(py) + j) in FOOT for i in (-1, 0, 1) for j in (-1, 0, 1)):
+-                continue
+-            P.append((px, py, 0.0))
+-            V.append(rnd.randrange(NVAR[army]))
+-            base = -side * 58.0
+-            Yw.append(math.radians(base + rnd.gauss(0, 14)))
++    m = (AX < 0) if side < 0 else (AX > 0)
++    n = int(m.sum())
++    P = np.stack([AX[m], AY[m], AZ[m]], -1)
++    V = rng.choice(len(POSES), n, p=POSE_W / POSE_W.sum()) * 3 + rng.integers(0, 3, n)
++    Yw = np.radians(-side * C["army_face"] + rng.normal(0, 10, n))        # facing each other across the road
+     me = bpy.data.meshes.new(f"Army{army}Pts")
+     me.vertices.add(len(P))
+-    me.vertices.foreach_set("co", np.array(P, np.float32).ravel())
++    me.vertices.foreach_set("co", P.astype(np.float32).ravel())
+     a = me.attributes.new("variant", "INT", "POINT"); a.data.foreach_set("value", np.array(V, np.int32))
+     a = me.attributes.new("yaw", "FLOAT", "POINT"); a.data.foreach_set("value", np.array(Yw, np.float32))
+     ob = bpy.data.objects.new(f"Army{army}", me)
+@@ -837,14 +851,20 @@ for army, side in (("Cyan", -1), ("Purple", 1)):
+     fm = pixel_mat(f"Banner{army}", BANNERS[army], rough=0.85, sheen=0.3)
+     me = banner_mesh(f"Banner{army}", fm, post_mat).data
+     spots = []
+-    for y in np.arange(30, 230, 21):
+-        lo, hi = (flat_left(y) + 10, -9) if side < 0 else (9, flat_right(y) - 10)
++    for y in np.arange(30, C["army_y1"] - 20, 21):
++        lo, hi = (CX - wl * (y - CY), -9) if side < 0 else (9, CX + wr * (y - CY))
+         for x in np.arange(lo, hi, 17):
++            bx, by = x + rnd.uniform(-4, 4), y + rnd.uniform(-5, 5)
++            i, j = int(math.floor(bx)) - X0, int(math.floor(by)) - Y0
++            if not (0 <= i < H.shape[0] and 0 <= j < H.shape[1]) or H[i, j] > 1 or FOOTG[i, j]:
++                continue
++            if abs(bx) < 60 and by > C["castle_y"] - 12:
++                continue
+             if rnd.random() < 0.8:
+-                spots.append((x + rnd.uniform(-4, 4), y + rnd.uniform(-5, 5)))
+-    for k, (x, y) in enumerate(spots):
++                spots.append((bx, by, float(H[i, j])))
++    for k, (x, y, z) in enumerate(spots):
+         ob = bpy.data.objects.new(f"Banner{army}_{k:03d}", me)
+-        ob.location = (x, y, 0)
++        ob.location = (x, y, z)
+         ob.rotation_euler = (0, 0, math.radians(-side * 20 + rnd.uniform(-15, 15)))
+         ob.scale = (C["banner_scale"],) * 3                  # oversized war standards above the crowd
+         BAN_C.objects.link(ob)
+@@ -903,7 +923,15 @@ RIM2 = lamp("HeroRimL", "AREA", C["rim_power"] * 0.7, (1.0, 0.50, 0.24),
+ for l in (KEY, RIM, RIM2):
+     l.light_linking.receiver_collection = HERO_C
+ if C["fill_power"] > 0:
+-    lamp("Fill", "SUN", C["fill_power"], (0.75, 0.8, 1.0), direction=dir_from(185, 25))
++    # a cool skylight from behind the camera on the armies alone: their colours read, the castle stays dark
++    FILL_C = bpy.data.collections.new("FillReceivers")
++    for ob in list(ARMY_C.objects) + list(BAN_C.objects):
++        FILL_C.objects.link(ob)
++    for sub in SUBC.values():
++        for ob in sub.objects:
++            FILL_C.objects.link(ob)
++    fill = lamp("Fill", "SUN", C["fill_power"], (0.75, 0.8, 1.0), direction=dir_from(185, 25))
++    fill.light_linking.receiver_collection = FILL_C
+ log("camera + lights")
+ 
+ # =============================================================================

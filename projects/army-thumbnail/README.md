@@ -6,7 +6,10 @@ sunset. On the left is the diamond army with light-blue banners. On the right is
 army with skull banners. Everything is a real 3D scene, rendered with Blender Cycles from the game's own
 textures. It is not a painting and not AI generated.
 
-## Deliverables (`out/`, not in git)
+## Deliverables
+
+The finished images are committed in `deliverables/`. A fresh build writes them to `out/`, which is
+not in git, together with these files:
 
 | File | Use |
 | --- | --- |
@@ -25,6 +28,10 @@ blender -b --factory-startup --python scripts/grade.py -- \
     --in out/render_4k.png --mask out/hero_mask.png --out out/thumbnail_4k.png
 python3 scripts/export.py                     # JPEGs + out/review_small.png (feed and sidebar sizes)
 ```
+
+`variants/armies-everywhere.patch` is an unfinished variant, set aside at the customer's request.
+In it the armies cover all the level ground, out to the frame edges and around the castle, and they
+face each other across the road. Apply it with `git apply` to continue.
 
 Layout tests run in seconds with `lite=1 sky=4k`: fewer soldiers, and no mountains or trees.
 
