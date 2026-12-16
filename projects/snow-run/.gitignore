@@ -1,0 +1,5 @@
+# Mojang's textures: fetched by scripts/fetch_mc_assets.py, never committed
+assets/mc/
+# render output (frames are huge; the final MP4 is copied to deliverables/)
+out/
+*.blend1
