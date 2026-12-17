@@ -1,7 +1,7 @@
-"""Download the official Minecraft client from Mojang and extract the textures
-this scene uses into assets/mc/.
+"""Download the official Minecraft client from Mojang and extract the textures,
+the campfire model and the few game sounds this scene uses into assets/mc/.
 
-The textures belong to Mojang, so they are not committed to the repo
+These files belong to Mojang, so they are not committed to the repo
 (assets/mc/ is in .gitignore). Run this once in any fresh checkout:
 
     python3 scripts/fetch_mc_assets.py            # latest release
@@ -19,7 +19,12 @@ WANT = [
     "block/gravel.png", "block/calcite.png", "block/coarse_dirt.png",
     "environment/celestial/sun.png", "environment/celestial/moon/full_moon.png",
     "environment/clouds.png",
-]
+    "block/campfire_fire.png", "block/campfire_log.png", "block/campfire_log_lit.png",
+    "particle/lava.png",
+] + [f"particle/big_smoke_{i}.png" for i in range(12)]
+MODELS = ["block/template_campfire.json"]
+SOUNDS = ([f"step/snow{i}.ogg" for i in range(1, 5)] + [f"block/powder_snow/step{i}.ogg" for i in range(1, 11)]
+          + [f"block/campfire/crackle{i}.ogg" for i in range(1, 7)])
 
 
 def get(url):
@@ -47,6 +52,19 @@ def main():
             seen.add(name)
             with open(os.path.join(OUT, name), "wb") as f:
                 f.write(data)
+        for rel in MODELS:
+            with open(os.path.join(OUT, os.path.basename(rel)), "wb") as f:
+                f.write(z.read("assets/minecraft/models/" + rel))
+    # sounds live outside the jar, in the content-addressed asset store
+    index = json.loads(get(json.loads(get(entry["url"]))["assetIndex"]["url"]))["objects"]
+    os.makedirs(os.path.join(OUT, "sounds"), exist_ok=True)
+    for rel in SOUNDS:
+        obj = index["minecraft/sounds/" + rel]
+        data = get(f"https://resources.download.minecraft.net/{obj['hash'][:2]}/{obj['hash']}")
+        if hashlib.sha1(data).hexdigest() != obj["hash"]:
+            sys.exit(f"checksum mismatch for {rel}")
+        with open(os.path.join(OUT, "sounds", rel.replace("/", "_")), "wb") as f:
+            f.write(data)
     try:  # normalise palette / grey+tRNS PNGs to plain RGBA so every renderer reads alpha the same
         from PIL import Image
         for rel in WANT:
@@ -56,7 +74,7 @@ def main():
         print("Pillow not installed: textures kept in their original PNG modes")
     with open(os.path.join(OUT, "VERSION"), "w") as f:
         f.write(version + "\n")
-    print(f"extracted {len(WANT)} textures to {os.path.abspath(OUT)}")
+    print(f"extracted {len(WANT)} textures, {len(MODELS)} model(s), {len(SOUNDS)} sounds to {os.path.abspath(OUT)}")
 
 
 if __name__ == "__main__":

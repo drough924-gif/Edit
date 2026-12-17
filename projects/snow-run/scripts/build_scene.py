@@ -6,6 +6,7 @@ moon, snowfall, kicked-up snow, and every keyframe.
 
 Needs assets/mc/ (run scripts/fetch_mc_assets.py once).
 """
+import json
 import math
 import os
 import random
@@ -250,10 +251,12 @@ MATS = {
     "spruce_log_top": block_mat("spruce_log_top", "spruce_log_top", rough=0.9),
     "spruce_leaves": block_mat("spruce_leaves", "spruce_leaves", rough=0.75, tint=LEAF_TINT, alpha=True,
                                translucent=0.22),
+    "coarse_dirt": block_mat("coarse_dirt", "coarse_dirt", rough=0.95, spec=0.2),
+    "gravel": block_mat("gravel", "gravel", rough=0.9, spec=0.25),
 }
 
 # block id -> (top, side, bottom) textures
-SNOW, GRASS_SNOW, DIRT, STONE, POWDER, PACKED_ICE, BLUE_ICE, LOG, LEAVES, SNOW_LAYER = range(10)
+SNOW, GRASS_SNOW, DIRT, STONE, POWDER, PACKED_ICE, BLUE_ICE, LOG, LEAVES, SNOW_LAYER, COARSE, GRAVEL = range(12)
 FACES = {
     SNOW: ("snow", "snow", "snow"),
     GRASS_SNOW: ("snow", "grass_block_snow", "dirt"),
@@ -265,6 +268,8 @@ FACES = {
     LOG: ("spruce_log_top", "spruce_log", "spruce_log_top"),
     LEAVES: ("spruce_leaves", "spruce_leaves", "spruce_leaves"),
     SNOW_LAYER: ("snow", "snow", "snow"),
+    COARSE: ("coarse_dirt", "coarse_dirt", "coarse_dirt"),
+    GRAVEL: ("gravel", "gravel", "gravel"),
 }
 TRANSPARENT = {LEAVES, SNOW_LAYER}
 
@@ -369,11 +374,18 @@ down = np.clip((GY - edge) * 1.25, 0, None)
 valley = np.minimum(down, 22 + 2.0 * fbm(GX / 14, GY / 14, 32))
 far_rise = np.clip(GY - 58, 0, None) * 0.62 * (0.55 + 0.9 * ridged(GX / 38, GY / 55, 33))
 mounds = 2.4 * np.clip(fbm(GX / 6, GY / 6, 35), 0, None) * (1 - sstep(3.5, 9, GY)) * sstep(1.5, 3.5, GY)
-h_sl = -valley + np.minimum(far_rise, 60) + mounds
+# terraced like vanilla snowy slopes: snow benches with short stone cliffs between them
+rise = np.minimum(far_rise, 44)
+bench = 5.0 + 2.0 * fbm(GX / 40, GY / 40, 36)
+u = rise / bench
+rise = bench * (np.floor(u) + sstep(0.78, 1.0, u - np.floor(u)))
+h_sl = -valley + rise + mounds
 # grove: rolling forest floor rising gently
 h_gr = behind * np.minimum(0.8 + 2.4 * fbm(GX / 16, GY / 16, 40) + np.clip(GY - 16, 0, None) * 0.2, 14)
 h_near = W[0] * h_pl * fade + W[1] * h_ic * fade + W[2] * h_sl + W[3] * h_gr * fade
-mount = sstep(100, 165, GY) * (4 + 24 * ridged(GX / 85, GY / 85, 50)) + sstep(170, 300, GY) * 8
+# far mountains; lower on the left, where the sun goes down behind them
+mount = (sstep(100, 165, GY) * (4 + 24 * ridged(GX / 85, GY / 85, 50)) + sstep(170, 300, GY) * 8) \
+    * (0.5 + 0.5 * sstep(0, 70, GX))
 far = (mount >= h_near) & (GY > 100)
 H = np.round(np.where(far, mount, h_near)).astype(int)
 H[:, J + 0.5 < 2.5] = 0                                            # path + foreground stay flat
@@ -394,6 +406,12 @@ TOP[(biome == 3) & (n_patch > 0.45)] = POWDER
 TOP[far] = np.where(steep[far] >= 3, STONE, SNOW)
 SUB = np.full(H.shape, DIRT)
 SUB[(biome == 2) | far] = SNOW
+
+# the campfire he runs to: one block in front of his path, a little left of where he stops;
+# the snow has melted only under it (the warm light on the snow around it does the rest)
+FIRE_CELL = (int(math.floor(X_END - 1.1)), -1)
+FIRE_C = (FIRE_CELL[0] + 0.5, FIRE_CELL[1] + 0.5)
+TOP[FIRE_CELL[0] - XMIN, FIRE_CELL[1] - YMIN] = COARSE
 
 
 def block_at_depth(top, sub, d):
@@ -566,12 +584,30 @@ for _ in range(4):                                        # small ones near the 
 for _ in range(26):                                       # the main field, tips mostly in frame
     y = rnd.randint(12, 45)
     place_spike(rnd.randint(lo - 2, hi + 2), y, visible_height(y) * rnd.uniform(0.55, 1.12))
-for _ in range(22):                                       # tall ones far back
+for _ in range(22):                                       # lower ones far back, under the setting sun
     y = rnd.randint(45, 100)
-    place_spike(rnd.randint(lo - 12, hi + 12), y, visible_height(y) * rnd.uniform(0.6, 1.1))
+    place_spike(rnd.randint(lo - 12, hi + 12), y, min(visible_height(y) * rnd.uniform(0.6, 1.1),
+                                                         1.55 + 0.075 * (y + T.CAM_DIST)))
 log(f"ice spikes: {len(spikes)}")
 
-# grove: dense, tall spruces (kept off the path and out of the moon window)
+ML_AZ, ML_EL = T.az_el(T.moon_light_dir(T.DURATION))
+
+
+def shades_clearing(x, y, top, rad):
+    """Would this tree's moon shadow fall on him or on the campfire at the end?"""
+    d = (-math.sin(math.radians(ML_AZ)), -math.cos(math.radians(ML_AZ)))
+    reach = top / math.tan(math.radians(ML_EL)) + 1.0
+    for px, py in ((X_END, 0.5), FIRE_C):
+        rx, ry = px - (x + 0.5), py - (y + 0.5)
+        s_along = rx * d[0] + ry * d[1]
+        s_across = abs(rx * d[1] - ry * d[0])
+        if -1.5 < s_along < reach and s_across < rad + 2.2:
+            return True
+    return False
+
+
+# grove: dense, tall spruces (kept off the path, out of the moon window and out of the
+# moonlight that has to reach the clearing)
 gx = int(B_GROVE) - 6
 while gx < 175:
     gy = 4
@@ -581,8 +617,10 @@ while gx < 175:
         if x >= B_GROVE - 6 + rnd.randint(-2, 2) and rnd.random() < 0.82:
             trunk = rnd.randint(8, 13)
             clearing = abs(x - X_END) < 4.5 and y < 13
-            if not clearing and not blocks_moon(x, y, height_at(x, y) + trunk + 1):
-                spruce(x, y, trunk, 3 if trunk > 10 else 2)
+            top = height_at(x, y) + trunk + 1
+            rad = 3 if trunk > 10 else 2
+            if not clearing and not blocks_moon(x, y, top) and not shades_clearing(x, y, top, rad):
+                spruce(x, y, trunk, rad)
         gy += rnd.randint(4, 6)
     gx += rnd.randint(4, 5)
 
@@ -655,11 +693,11 @@ def cloud_layer():
     ob = mesh_from_quads("Clouds", np.concatenate(verts).astype(np.float32),
                          np.concatenate(uvs).astype(np.float32), WORLD)
     m, N, L = new_mat("Cloud")
-    bsdf = N.new("ShaderNodeBsdfPrincipled")
+    bsdf = N.new("ShaderNodeBsdfPrincipled"); bsdf.name = "CloudBSDF"
     bsdf.inputs["Base Color"].default_value = (0.96, 0.97, 1.0, 1)
     bsdf.inputs["Roughness"].default_value = 1.0
     bsdf.inputs["Alpha"].default_value = 0.82
-    tr = N.new("ShaderNodeBsdfTranslucent"); tr.inputs["Color"].default_value = (0.95, 0.95, 1.0, 1)
+    tr = N.new("ShaderNodeBsdfTranslucent"); tr.name = "CloudTrans"; tr.inputs["Color"].default_value = (0.95, 0.95, 1.0, 1)
     mx = N.new("ShaderNodeMixShader"); mx.inputs[0].default_value = 0.35
     L.new(bsdf.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2])
     g = N.new("ShaderNodeGroup"); g.node_tree = FOG; L.new(mx.outputs[0], g.inputs[0])
@@ -863,9 +901,9 @@ def interp_table(table, x):
     return np.stack([np.interp(x, xs, cols[:, k]) for k in range(cols.shape[1])], -1)
 
 
-SUN_COLOR = interp_table([(-3, (1.0, 0.26, 0.10)), (0, (1.0, 0.36, 0.15)), (3, (1.0, 0.52, 0.26)),
-                          (7, (1.0, 0.70, 0.45)), (14, (1.0, 0.84, 0.66)), (25, (1.0, 0.93, 0.83)),
-                          (45, (1.0, 0.97, 0.93))], SUN_EL)
+SUN_COLOR = interp_table([(-3, (1.0, 0.22, 0.06)), (0, (1.0, 0.32, 0.10)), (3, (1.0, 0.43, 0.17)),
+                          (7, (1.0, 0.56, 0.28)), (12, (1.0, 0.68, 0.42)), (18, (1.0, 0.80, 0.58)),
+                          (25, (1.0, 0.90, 0.76)), (45, (1.0, 0.97, 0.92))], SUN_EL)   # golden hour, graded warm
 SUN_POWER = 5.0 * (0.30 + 0.70 * sstep(2, 30, SUN_EL)) * sstep(-1.2, 2.5, SUN_EL)
 
 sun_data = bpy.data.lights.new("Sun", "SUN")
@@ -878,13 +916,14 @@ channel(sun_data, "energy", 0, SUN_POWER)
 channels(sun_data, "color", SUN_COLOR)
 
 moon_data = bpy.data.lights.new("Moon", "SUN")
-moon_data.angle = math.radians(1.5)
-moon_data.color = (0.58, 0.70, 1.0)
+moon_data.angle = math.radians(2.5)
+moon_data.color = (0.50, 0.64, 1.0)
 MOON = bpy.data.objects.new("Moon", moon_data)
 FX.objects.link(MOON)
 MOON.rotation_mode = "QUATERNION"
-channels(MOON, "rotation_quaternion", quats_facing(MOON_D))
-MOON_POWER = 6.0 * sstep(-1.0, 5.0, MOON_EL) * sstep(10.5, 13.0, TIMES)
+MOON_LD = np.array([T.moon_light_dir(t) for t in TIMES])
+channels(MOON, "rotation_quaternion", quats_facing(MOON_LD))
+MOON_POWER = 1.0 * sstep(9.5, 12.8, TIMES)            # a full moon is already up at sunset
 channel(moon_data, "energy", 0, MOON_POWER)
 
 # cool fill from behind the camera: moonlight bouncing off the snow at night
@@ -899,7 +938,7 @@ FILL.location = (0.0, -5.0, 0.6)
 FILL.rotation_euler = (math.radians(95), 0, 0)
 FILL.visible_camera = False
 FILL.visible_glossy = False
-channel(fill_data, "energy", 0, 60.0 * sstep(12.0, 14.5, TIMES))
+channel(fill_data, "energy", 0, 18.0 * sstep(10.5, 13.5, TIMES))
 
 
 def sky_sprite(name, tex, core_deg, dist, dirs, power):
@@ -959,8 +998,8 @@ sep = wn.new("ShaderNodeSeparateXYZ"); wl.new(nrm.outputs[0], sep.inputs[0])
 zr = wn.new("ShaderNodeMapRange"); zr.inputs["From Min"].default_value = 0.0; zr.inputs["From Max"].default_value = 0.55
 wl.new(sep.outputs["Z"], zr.inputs["Value"])
 grad = wn.new("ShaderNodeMix"); grad.data_type = "RGBA"
-grad.inputs["A"].default_value = (0.0060, 0.0095, 0.022, 1)  # horizon
-grad.inputs["B"].default_value = (0.0010, 0.0020, 0.0065, 1) # zenith
+grad.inputs["A"].default_value = (0.016, 0.028, 0.065, 1)    # horizon
+grad.inputs["B"].default_value = (0.0025, 0.0050, 0.016, 1)  # zenith
 wl.new(zr.outputs[0], grad.inputs["Factor"])
 night_v = wn.new("ShaderNodeValue"); night_v.name = "Night"
 night_mul = wn.new("ShaderNodeVectorMath"); night_mul.operation = "SCALE"
@@ -1048,9 +1087,10 @@ wo = wn.new("ShaderNodeOutputWorld"); wl.new(bg.outputs[0], wo.inputs["Surface"]
 WT = world.node_tree
 channel(WT, 'nodes["Sky"].sun_elevation', 0, np.radians(SUN_EL))
 channel(WT, 'nodes["Sky"].sun_rotation', 0, np.unwrap(np.arctan2(SUN_D[:, 0], SUN_D[:, 1])))
-channel(WT, 'nodes["SkyStrength"].outputs[0].default_value', 0, 0.045 * np.ones(NF))
+SKY_BOOST = np.interp(SUN_EL, [-12, -8, -5, -3, -1, 1, 3], [9.0, 6.0, 3.4, 2.2, 1.5, 1.15, 1.0])
+channel(WT, 'nodes["SkyStrength"].outputs[0].default_value', 0, 0.045 * SKY_BOOST)
 channel(WT, 'nodes["Night"].outputs[0].default_value', 0, NIGHT)
-channel(WT, 'nodes["Stars"].outputs[0].default_value', 0, 0.9 * sstep(11.2, 14.0, TIMES))
+channel(WT, 'nodes["Stars"].outputs[0].default_value', 0, 0.9 * sstep(11.8, 14.4, TIMES))
 channel(WT, 'nodes["Aurora"].outputs[0].default_value', 0, 0.12 * sstep(12.3, 15.0, TIMES))
 channel(WT, 'nodes["AuroraTime"].outputs[0].default_value', 0, 0.06 * TIMES)
 
@@ -1062,6 +1102,12 @@ channel(FOG, 'nodes["Density"].outputs[0].default_value', 0, np.interp(TIMES, [0
 
 EXPOSURE = np.interp(TIMES, [0, 6, 8.5, 10.2, 11.6, 13.0, 14.5, 17], [-0.4, -0.35, 0.0, 0.7, 1.5, 2.3, 2.75, 2.85])
 channel(SC, "view_settings.exposure", 0, EXPOSURE)
+# vanilla clouds darken with the sky at night (white clouds are the strongest "daytime" cue)
+cloud_col = np.ones((NF, 4))
+cloud_col[:, :3] = np.array([0.96, 0.97, 1.0]) * (1 - 0.88 * NIGHT[:, None]) + np.array([0.02, 0.025, 0.04]) * NIGHT[:, None]
+CT = CLOUDS.data.materials[0].node_tree
+channels(CT, 'nodes["CloudBSDF"].inputs["Base Color"].default_value', cloud_col)
+channels(CT, 'nodes["CloudTrans"].inputs["Color"].default_value', cloud_col)
 log("lighting keyed")
 
 # =============================================================================
@@ -1230,20 +1276,318 @@ emit(pool("Kick", 90, MATS["snow"]), kick)
 breath_mat, N, L = new_mat("Breath")
 bb = N.new("ShaderNodeBsdfPrincipled")
 bb.inputs["Base Color"].default_value = (0.92, 0.95, 1.0, 1)
-bb.inputs["Alpha"].default_value = 0.42
+bb.inputs["Alpha"].default_value = 0.16
 bb.inputs["Roughness"].default_value = 1.0
 bb.inputs["Emission Color"].default_value = (0.8, 0.88, 1.0, 1)
-bb.inputs["Emission Strength"].default_value = 0.05
+bb.inputs["Emission Strength"].default_value = 0.0
 bo = N.new("ShaderNodeOutputMaterial"); L.new(bb.outputs[0], bo.inputs["Surface"])
 mouth = (X_END, 0.5 - 4.6 * PX, (12 + 12 + 2.2) * PX)
 puffs = []
 for tb in T.T_BREATH:
     for k in range(9):
-        puffs.append((tb + k * 0.022, part_rng.uniform(0.9, 1.3), mouth,
-                      (part_rng.uniform(-0.12, 0.12), -part_rng.uniform(0.35, 0.6), part_rng.uniform(0.06, 0.2)),
-                      part_rng.uniform(0.035, 0.06), [part_rng.uniform(-2, 2) for _ in range(3)], 0.0, 1.6))
+        puffs.append((tb + k * 0.03, part_rng.uniform(0.8, 1.2), mouth,
+                      (part_rng.uniform(-0.18, 0.18), -part_rng.uniform(0.30, 0.65), part_rng.uniform(0.04, 0.22)),
+                      part_rng.uniform(0.03, 0.05), [part_rng.uniform(-2, 2) for _ in range(3)], 0.0, 1.1))
 emit(pool("Breath", 18, breath_mat), puffs)
 log("particles keyed:", len(kick), "kicks,", len(puffs), "breath")
+
+# =============================================================================
+# the campfire he runs to: vanilla model and animated textures, firelight, smoke, sparks
+# =============================================================================
+TICK = 1.0 / 20.0                    # Minecraft game tick
+fire_rng = np.random.default_rng(5)
+
+
+def flicker(freqs, amps):
+    """Smooth random wobble around 0 (sum of slow sines with random phases)."""
+    return sum(a * np.sin(2 * np.pi * f * TIMES + fire_rng.uniform(0, 2 * np.pi)) for f, a in zip(freqs, amps))
+
+
+def strip_sampler(N, L, img, frames, frame_socket):
+    """Image node reading one frame of a vertical animation strip (frames stacked top to bottom,
+    mesh UVs frame-local): V' = (V + frames - 1 - k) / frames."""
+    uv = N.new("ShaderNodeUVMap")
+    sep = N.new("ShaderNodeSeparateXYZ"); L.new(uv.outputs["UV"], sep.inputs[0])
+    off = N.new("ShaderNodeMath"); off.operation = "SUBTRACT"; off.inputs[0].default_value = frames - 1
+    L.new(frame_socket, off.inputs[1])
+    add = N.new("ShaderNodeMath"); add.operation = "ADD"
+    L.new(sep.outputs["Y"], add.inputs[0]); L.new(off.outputs[0], add.inputs[1])
+    div = N.new("ShaderNodeMath"); div.operation = "DIVIDE"; div.inputs[1].default_value = frames
+    L.new(add.outputs[0], div.inputs[0])
+    comb = N.new("ShaderNodeCombineXYZ")
+    L.new(sep.outputs["X"], comb.inputs["X"]); L.new(div.outputs[0], comb.inputs["Y"])
+    tx = N.new("ShaderNodeTexImage"); tx.image = img; tx.interpolation = "Closest"; tx.extension = "EXTEND"
+    L.new(comb.outputs[0], tx.inputs["Vector"])
+    return tx
+
+
+def mc_model(name, path, origin, mats, coll):
+    """A vanilla JSON block model (elements, per-face uv + rotation, element rotation with rescale)
+    as one mesh per texture key. Minecraft (x east, y up, z south) -> Blender (x, -z, y)."""
+    with open(path) as fh:
+        model = json.load(fh)
+    S, E = 1.0 / 16.0, 0.02          # E: texel inset so Closest sampling stays inside each rect
+    per = {}
+    for el in model["elements"]:
+        (x0, y0, z0), (x1, y1, z1) = el["from"], el["to"]
+        C = {"north": [(x1, y1, z0), (x0, y1, z0), (x0, y0, z0), (x1, y0, z0)],
+             "south": [(x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1)],
+             "east": [(x1, y1, z1), (x1, y1, z0), (x1, y0, z0), (x1, y0, z1)],
+             "west": [(x0, y1, z0), (x0, y1, z1), (x0, y0, z1), (x0, y0, z0)],
+             "up": [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)],
+             "down": [(x0, y0, z1), (x1, y0, z1), (x1, y0, z0), (x0, y0, z0)]}   # TL, TR, BR, BL
+        planes = set()
+        for fname, f in el["faces"].items():
+            if x0 == x1 or y0 == y1 or z0 == z1:      # a flat cross plane is listed once per side
+                axis = "x" if x0 == x1 else ("y" if y0 == y1 else "z")
+                if axis in planes:
+                    continue
+                planes.add(axis)
+            p = np.array(C[fname], float)
+            rot = el.get("rotation")
+            if rot:
+                o = np.array(rot["origin"], float)
+                a = math.radians(rot["angle"])
+                ai = "xyz".index(rot["axis"])
+                i, j = [k for k in range(3) if k != ai]
+                if rot.get("rescale"):
+                    for k in (i, j):
+                        p[:, k] = o[k] + (p[:, k] - o[k]) / math.cos(a)
+                q = p - o
+                qi = q[:, i] * math.cos(a) - q[:, j] * math.sin(a)
+                qj = q[:, i] * math.sin(a) + q[:, j] * math.cos(a)
+                q[:, i], q[:, j] = qi, qj
+                p = q + o
+            u0, v0, u1, v1 = f["uv"]
+            du, dv = math.copysign(E, u1 - u0), math.copysign(E, v1 - v0)
+            uvc = [(u0 + du, v0 + dv), (u1 - du, v0 + dv), (u1 - du, v1 - dv), (u0 + du, v1 - dv)]
+            r = f.get("rotation", 0) // 90
+            uvs = [uvc[(k - r) % 4] for k in range(4)]
+            v = [(origin[0] + px * S, origin[1] + (16 - pz) * S, origin[2] + py * S) for px, py, pz in p]
+            dst = per.setdefault(f["texture"], ([], []))
+            for k in (3, 2, 1, 0):                    # BL, BR, TR, TL: counter-clockwise from outside
+                dst[0].append(v[k])
+                dst[1].append((uvs[k][0] / 16.0, 1.0 - uvs[k][1] / 16.0))
+    obs = {}
+    for key, (v, uv) in per.items():
+        ob = mesh_from_quads(name + key.replace("#", "_"), np.array(v, np.float32), np.array(uv, np.float32), coll)
+        ob.data.materials.append(mats[key])
+        obs[key] = ob
+    return obs
+
+
+# fire: 8-frame strip at 2 ticks a frame, drawn full-bright like in game
+fire_img = image("campfire_fire")
+FIRE_FRAMES = fire_img.size[1] // fire_img.size[0]
+fire_mat, N, L = new_mat("CampfireFire")
+fr = N.new("ShaderNodeValue"); fr.name = "Frame"
+tx = strip_sampler(N, L, fire_img, FIRE_FRAMES, fr.outputs[0])
+em = N.new("ShaderNodeEmission"); L.new(tx.outputs["Color"], em.inputs["Color"])
+st = N.new("ShaderNodeValue"); st.name = "Strength"; L.new(st.outputs[0], em.inputs["Strength"])
+cut = N.new("ShaderNodeMath"); cut.operation = "GREATER_THAN"; cut.inputs[1].default_value = 0.5
+L.new(tx.outputs["Alpha"], cut.inputs[0])
+tp = N.new("ShaderNodeBsdfTransparent")
+mx = N.new("ShaderNodeMixShader"); L.new(cut.outputs[0], mx.inputs[0])
+L.new(tp.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2])
+o = N.new("ShaderNodeOutputMaterial"); L.new(mx.outputs[0], o.inputs["Surface"])
+
+# lit logs: 4 frames, 1 s each, blended (the mcmeta says interpolate); the orange embers glow
+lit_img = image("campfire_log_lit")
+LIT_FRAMES = lit_img.size[1] // lit_img.size[0]
+lit_mat, N, L = new_mat("CampfireLogLit")
+k0 = N.new("ShaderNodeValue"); k0.name = "Frame"
+k1 = N.new("ShaderNodeValue"); k1.name = "Next"
+kb = N.new("ShaderNodeValue"); kb.name = "Blend"
+ta = strip_sampler(N, L, lit_img, LIT_FRAMES, k0.outputs[0])
+tb = strip_sampler(N, L, lit_img, LIT_FRAMES, k1.outputs[0])
+mixc = N.new("ShaderNodeMix"); mixc.data_type = "RGBA"
+L.new(kb.outputs[0], mixc.inputs["Factor"]); L.new(ta.outputs["Color"], mixc.inputs["A"]); L.new(tb.outputs["Color"], mixc.inputs["B"])
+col = mixc.outputs["Result"]
+pb = N.new("ShaderNodeBsdfPrincipled"); L.new(col, pb.inputs["Base Color"])
+pb.inputs["Roughness"].default_value = 0.9
+sepc = N.new("ShaderNodeSeparateColor"); L.new(col, sepc.inputs[0])
+rb = N.new("ShaderNodeMath"); rb.operation = "SUBTRACT"
+L.new(sepc.outputs[0], rb.inputs[0]); L.new(sepc.outputs[2], rb.inputs[1])
+mask = N.new("ShaderNodeMapRange"); mask.interpolation_type = "SMOOTHSTEP"
+mask.inputs["From Min"].default_value = 0.30; mask.inputs["From Max"].default_value = 0.48
+L.new(rb.outputs[0], mask.inputs["Value"])
+ember = N.new("ShaderNodeValue"); ember.name = "Ember"
+es = N.new("ShaderNodeMath"); es.operation = "MULTIPLY"
+L.new(mask.outputs[0], es.inputs[0]); L.new(ember.outputs[0], es.inputs[1])
+L.new(col, pb.inputs["Emission Color"]); L.new(es.outputs[0], pb.inputs["Emission Strength"])
+o = N.new("ShaderNodeOutputMaterial"); L.new(pb.outputs[0], o.inputs["Surface"])
+
+CAMPFIRE = mc_model("Campfire", os.path.join(MC, "template_campfire.json"), (FIRE_CELL[0], FIRE_CELL[1], 0.0),
+                    {"#log": block_mat("campfire_log", "campfire_log", rough=0.9),
+                     "#lit_log": lit_mat, "#fire": fire_mat}, WORLD)
+for attr in ("visible_diffuse", "visible_glossy", "visible_transmission", "visible_shadow"):
+    setattr(CAMPFIRE["#fire"], attr, False)        # the flames are seen; the point light does the lighting
+
+FIRE_FL = 1.0 + flicker([0.9, 2.3, 4.1, 7.7], [0.06, 0.07, 0.05, 0.035])
+FIRE_W = 140.0
+fire_light = bpy.data.lights.new("Firelight", "POINT")
+fire_light.color = (1.0, 0.58, 0.22)
+fire_light.shadow_soft_size = 0.2
+FIRE_LIGHT = bpy.data.objects.new("Firelight", fire_light)
+FX.objects.link(FIRE_LIGHT)
+channel(fire_light, "energy", 0, FIRE_W * FIRE_FL)
+channels(FIRE_LIGHT, "location", np.stack([FIRE_C[0] + 0.03 * flicker([1.3, 3.1], [1.0, 0.6]),
+                                           FIRE_C[1] + 0.03 * flicker([1.1, 2.7], [1.0, 0.6]),
+                                           0.55 + 0.04 * flicker([1.7, 4.3], [1.0, 0.5])], -1))
+channel(fire_mat.node_tree, 'nodes["Frame"].outputs[0].default_value', 0,
+        np.floor(TIMES / (2 * TICK)) % FIRE_FRAMES)
+channel(fire_mat.node_tree, 'nodes["Strength"].outputs[0].default_value', 0, 1.4 * FIRE_FL)
+channel(lit_mat.node_tree, 'nodes["Frame"].outputs[0].default_value', 0, np.floor(TIMES) % LIT_FRAMES)
+channel(lit_mat.node_tree, 'nodes["Next"].outputs[0].default_value', 0, (np.floor(TIMES) + 1) % LIT_FRAMES)
+channel(lit_mat.node_tree, 'nodes["Blend"].outputs[0].default_value', 0, TIMES - np.floor(TIMES))
+channel(lit_mat.node_tree, 'nodes["Ember"].outputs[0].default_value', 0, 1.6 * FIRE_FL)
+
+
+def sprite_quad(name, img, mat_fn):
+    """Camera-facing 1x1 particle quad (the camera never turns, so -Y always faces it)."""
+    v = np.array([(-0.5, 0, -0.5), (0.5, 0, -0.5), (0.5, 0, 0.5), (-0.5, 0, 0.5)], np.float32)
+    ob = mesh_from_quads(name, v, QUAD_UV.astype(np.float32), FX)
+    ob.data.materials.append(mat_fn(name, img))
+    for attr in ("visible_diffuse", "visible_glossy", "visible_transmission", "visible_shadow"):
+        setattr(ob, attr, False)
+    return ob
+
+
+def smoke_mat(name, img):
+    m, N, L = new_mat(name + "Mat")
+    tx = N.new("ShaderNodeTexImage"); tx.image = img; tx.interpolation = "Closest"; tx.extension = "CLIP"
+    oi = N.new("ShaderNodeObjectInfo")
+    a = N.new("ShaderNodeMath"); a.operation = "MULTIPLY"
+    L.new(tx.outputs["Alpha"], a.inputs[0]); L.new(oi.outputs["Alpha"], a.inputs[1])
+    b = N.new("ShaderNodeBsdfPrincipled")
+    L.new(tx.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 1.0
+    b.inputs["Specular IOR Level"].default_value = 0.0
+    tr = N.new("ShaderNodeBsdfTranslucent"); L.new(tx.outputs["Color"], tr.inputs["Color"])
+    mx = N.new("ShaderNodeMixShader"); mx.inputs[0].default_value = 0.35
+    L.new(b.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2])
+    tp = N.new("ShaderNodeBsdfTransparent")
+    m2 = N.new("ShaderNodeMixShader"); L.new(a.outputs[0], m2.inputs[0])
+    L.new(tp.outputs[0], m2.inputs[1]); L.new(mx.outputs[0], m2.inputs[2])
+    o = N.new("ShaderNodeOutputMaterial"); L.new(m2.outputs[0], o.inputs["Surface"])
+    return m
+
+
+def spark_mat(name, img):
+    m, N, L = new_mat(name + "Mat")
+    tx = N.new("ShaderNodeTexImage"); tx.image = img; tx.interpolation = "Closest"; tx.extension = "CLIP"
+    em = N.new("ShaderNodeEmission"); L.new(tx.outputs["Color"], em.inputs["Color"])
+    em.inputs["Strength"].default_value = 5.0
+    tp = N.new("ShaderNodeBsdfTransparent")
+    mx = N.new("ShaderNodeMixShader"); L.new(tx.outputs["Alpha"], mx.inputs[0])
+    L.new(tp.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2])
+    o = N.new("ShaderNodeOutputMaterial"); L.new(mx.outputs[0], o.inputs["Surface"])
+    return m
+
+
+def keyed_pool(obs, spawns):
+    """spawns: (t0, life, state) with state(age) -> (pos, size, alpha). Objects are reused once free."""
+    n = len(obs)
+    loc = np.zeros((n, NF, 3)); loc[:, :, 2] = -20.0
+    scl = np.zeros((n, NF))
+    alp = np.zeros((n, NF))
+    free = [0.0] * n
+    used = 0
+    for (t0, life, state) in sorted(spawns, key=lambda s: s[0]):
+        slot = min(range(n), key=lambda k: free[k])
+        if free[slot] > t0:
+            continue
+        used += 1
+        free[slot] = t0 + life + 2.0 / T.FPS
+        i0 = int(math.ceil(t0 * T.FPS))
+        if i0 - 1 >= 0:
+            loc[slot, i0 - 1] = state(0.0)[0]
+            scl[slot, i0 - 1] = 0.0
+        for i in range(i0, min(NF, i0 + int(life * T.FPS) + 2)):
+            age = i / T.FPS - t0
+            if age > life:
+                scl[slot, i] = 0.0
+                loc[slot, i] = loc[slot, i - 1]
+                continue
+            pos, size, a = state(age)
+            loc[slot, i], scl[slot, i], alp[slot, i] = pos, size, a
+    for k, ob in enumerate(obs):
+        channels(ob, "location", loc[k])
+        channels(ob, "scale", np.repeat(scl[k][:, None], 3, 1))
+        channel(ob, "color", 3, alp[k])
+    return used
+
+
+srng = random.Random(91)
+smoke_src = [sprite_quad(f"SmokeSprite{i:02d}", image(f"big_smoke_{i}"), smoke_mat) for i in range(12)]
+SMOKE = []
+for i in range(96):
+    src = smoke_src[i % 12]
+    ob = src if i < 12 else src.copy()
+    if i >= 12:
+        FX.objects.link(ob)
+    ob.name = f"Smoke{i:02d}"
+    SMOKE.append(ob)
+
+
+def smoke_state(p0, vz, size, life, drift, phase):
+    def st(age):
+        fade_ticks = max(0.0, age / TICK - (life / TICK - 60))      # vanilla: alpha -0.015/tick for the last 60 ticks
+        a = max(0.0, 1.0 - 0.015 * fade_ticks) * min(1.0, age / 0.5) * 0.32
+        pos = (p0[0] + drift * age + 0.12 * math.sin(0.9 * age + phase), p0[1] + 0.05 * math.sin(0.7 * age + phase),
+               p0[2] + vz * age)
+        return pos, size * (1.0 + 0.10 * age), a
+    return st
+
+
+smoke = []
+tk = 6.0
+while tk < T.DURATION:                                 # CampfireBlockEntity: 11% per tick, 2-3 puffs
+    if srng.random() < 0.22:                          # twice vanilla, for a continuous column
+        for _ in range(srng.randint(2, 3)):
+            life = (srng.randint(0, 49) + 80) * TICK
+            p0 = (FIRE_C[0] + srng.random() / 3 * srng.choice((-1, 1)),
+                  FIRE_C[1] + srng.random() / 3 * srng.choice((-1, 1)),
+                  0.55 + 0.8 * srng.random())
+            size = 2 * 0.3 * (srng.random() * 0.5 + 0.5) * 2 * 0.75
+            smoke.append((tk, life, smoke_state(p0, 1.4 + srng.random() / 25, size, life,
+                                                0.25 + 0.1 * srng.random(), srng.uniform(0, 6.28))))
+    tk += TICK
+n_smoke = keyed_pool(SMOKE, smoke)
+
+spark_src = sprite_quad("SparkSprite", image("lava"), spark_mat)
+SPARKS = [spark_src] + [spark_src.copy() for _ in range(23)]
+for i, ob in enumerate(SPARKS):
+    if i:
+        FX.objects.link(ob)
+    ob.name = f"Spark{i:02d}"
+
+
+def spark_state(p0, v, size, life):
+    g = 12.0                                           # vanilla lava particle: gravity 0.75 -> ~12 m/s^2
+    t_land = (v[2] + math.sqrt(v[2] ** 2 + 2 * g * (p0[2] - 0.03))) / g
+
+    def st(age):
+        a = min(age, t_land)
+        x, y = p0[0] + v[0] * a, p0[1] + v[1] * a
+        z = p0[2] + v[2] * a - 0.5 * g * a * a
+        f = age / life
+        in_fire = abs(x - FIRE_C[0]) < 0.45 and abs(y - FIRE_C[1]) < 0.45 and v[2] - g * age < 0 and z < 0.44
+        return (x, y, z), 0.0 if in_fire else size * (1 - f * f), 1.0
+    return st
+
+
+sparks = []
+tk = 5.0
+while tk < T.DURATION:                                 # lava pops: roughly one a second
+    if srng.random() < 0.06:
+        life = 16.0 / (srng.random() * 0.8 + 0.2) * TICK * 0.6
+        v = (srng.uniform(-0.7, 0.7), srng.uniform(-0.7, 0.7), srng.uniform(1.6, 4.8))
+        p0 = (FIRE_C[0] + srng.uniform(-0.2, 0.2), FIRE_C[1] + srng.uniform(-0.2, 0.2), 0.45)
+        sparks.append((tk, life, spark_state(p0, v, srng.uniform(0.05, 0.16), life)))
+    tk += TICK
+n_sparks = keyed_pool(SPARKS, sparks)
+log(f"campfire at {FIRE_C}: {n_smoke}/{len(smoke)} smoke puffs, {n_sparks}/{len(sparks)} sparks")
 
 # =============================================================================
 # render settings

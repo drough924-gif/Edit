@@ -101,10 +101,11 @@ class Track:
 # --- sky path ------------------------------------------------------------
 # Directions as (azimuth deg, elevation deg); azimuth 0 = straight ahead of the
 # camera (+Y), positive = to the right (+X). The sun arcs from behind the
-# camera, over the top, and sets just left of frame centre.
+# camera, over the top, and sets just left of frame centre - low enough behind the far
+# mountains that it is still in the sky through golden hour and touches them around 10.5 s.
 SUN_KEYS = [
-    (0.0, 125, 38), (3.0, 95, 32), (5.5, 40, 22), (7.5, -5, 13), (9.0, -14, 7),
-    (10.2, -17, 2.5), (11.0, -19, -0.5), (12.2, -21, -5), (14.0, -23, -10), (17.0, -25, -15),
+    (0.0, 125, 38), (3.0, 95, 32), (5.5, 40, 22), (7.5, -5, 15), (9.0, -14, 10.5),
+    (10.2, -17, 6.5), (11.0, -19, 3.5), (11.8, -20.5, 0.5), (12.6, -21.5, -3), (14.0, -23, -8), (17.0, -25, -14),
 ]
 MOON_KEYS = [(0.0, 24, -14), (10.2, 22, -6), (12.0, 20, 1.5), (14.0, 18, 5.5), (17.0, 16, 8.5)]
 
@@ -143,10 +144,17 @@ def moon_dir(t):
     return _catmull(MOON_KEYS, t)
 
 
+def moon_light_dir(t):
+    """Where the moonlight comes from: the moon's azimuth, but higher than the sprite so it clears
+    the grove and reaches the clearing (the usual film cheat - nobody checks the shadow angle)."""
+    az, el = az_el(moon_dir(t))
+    return _dir(az + 4.0, 30.0 + 0.4 * el)
+
+
 def az_el(d):
     return math.degrees(math.atan2(d[0], d[1])), math.degrees(math.asin(max(-1, min(1, d[2]))))
 
 
 def night_amount(t):
     """0 = full day, 1 = full night (drives stars, night sky, exposure)."""
-    return smoothstep(10.4, 14.2, t)
+    return smoothstep(11.0, 14.4, t)
