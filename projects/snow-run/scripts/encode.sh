@@ -8,9 +8,9 @@ MP4=${2:-out/snow_run.mp4}
 python3 scripts/check_frames.py "$FR"
 [ -f out/audio/soundtrack.wav ] || python3 scripts/make_audio.py
 FPS=$(python3 -c "import sys; sys.path.insert(0, 'scripts'); import timeline as T; print(T.FPS)")
-# 16-bit PNG -> 10-bit-safe dither to 8-bit 4:2:0 BT.709, high quality for YouTube's re-encode
+# 16-bit PNG -> a light lens vignette, a short fade to black at the very end -> 8-bit 4:2:0 BT.709
 ffmpeg -v error -y -framerate "$FPS" -i "$FR/f_%04d.png" -i out/audio/soundtrack.wav \
-  -vf "scale=in_range=full:out_range=limited:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p" \
+  -vf "vignette=angle=0.32:eval=init,fade=t=out:st=$(python3 -c "import sys; sys.path.insert(0, 'scripts'); import timeline as T; print(T.DURATION - 0.45)"):d=0.45,scale=in_range=full:out_range=limited:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p" \
   -c:v libx264 -preset slow -crf 14 -tune film -profile:v high -level 4.2 \
   -x264-params "keyint=$((FPS * 2)):min-keyint=$FPS:bframes=2" \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv \

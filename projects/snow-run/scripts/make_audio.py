@@ -38,7 +38,7 @@ TARGET_LUFS = -16.0          # calm, cozy piece: quieter than YouTube's -14 refe
 CEILING_DBTP = -1.0
 rng = np.random.default_rng(17)
 TRACK = T.Track()
-FIRE = (79.5, -0.5)          # campfire centre, as in build_scene.py
+FIRE = T.fire_centre(TRACK)  # campfire centre, the same as in build_scene.py
 CAM_Y = 0.5 - T.CAM_DIST
 
 
@@ -149,10 +149,12 @@ notes.append(f"{len(falls)} footfalls from the gait (vanilla snow steps, pitch 0
 # planted last step at the stop, then two soft steps while he turns to the camera
 place(bus["steps"], repitch(snow[2], 0.9), T.T_STOP - 0.04, db(-11.0), -0.05)
 place(bus["steps"], repitch(powder[3], 0.8), T.T_STOP - 0.02, db(-17.0), -0.05)
-for tt, p in ((T.T_BODY_TURN[0] + 0.12, 0.96), (T.T_BODY_TURN[0] + 0.55, 1.02)):
+# the turning steps land where build_scene.py's step_l / step_r bumps put the feet down again
+turn_steps = (T.T_BODY_TURN[0] + 0.05 + 0.38, T.T_BODY_TURN[0] + 0.40 + 0.34)
+for tt, p in zip(turn_steps, (0.96, 1.02)):
     place(bus["steps"], repitch(snow[rng.integers(4)], p), tt, db(-24.0), -0.05)
 notes.append(f"planted step at {T.T_STOP:.2f} s; two soft turning steps at "
-             f"{T.T_BODY_TURN[0] + 0.12:.2f} s and {T.T_BODY_TURN[0] + 0.55:.2f} s")
+             f"{turn_steps[0]:.2f} s and {turn_steps[1]:.2f} s")
 
 # ------------------------------------------------------------------ wind
 sources = json.load(open(os.path.join(AMB, "sources.json")))

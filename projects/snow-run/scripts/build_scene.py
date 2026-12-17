@@ -418,10 +418,10 @@ TOP[far] = np.where(steep[far] >= 3, STONE, SNOW)
 SUB = np.full(H.shape, DIRT)
 SUB[(biome == 2) | far] = SNOW
 
-# the campfire he runs to: one block in front of his path, a little left of where he stops;
+# the campfire he runs to: one block in front of his path, just ahead of where he stops;
 # the snow has melted only under it (the warm light on the snow around it does the rest)
-FIRE_CELL = (int(math.floor(X_END - 1.1)), -1)
-FIRE_C = (FIRE_CELL[0] + 0.5, FIRE_CELL[1] + 0.5)
+FIRE_C = T.fire_centre(TRACK)
+FIRE_CELL = (int(math.floor(FIRE_C[0])), int(math.floor(FIRE_C[1])))
 TOP[FIRE_CELL[0] - XMIN, FIRE_CELL[1] - YMIN] = COARSE
 
 
@@ -1630,16 +1630,19 @@ r.film_transparent = False
 r.filter_size = 1.2
 c = SC.cycles
 c.device = "CPU"
-c.samples = 64
+# measured at 1920x1080 on 4 CPU cores: 12 samples + OIDN looks the same as 32 samples on the
+# sunset sprint, the dusk grove and the campfire night, at ~35 s a frame instead of ~110 s
+c.samples = 12
 c.use_adaptive_sampling = True
 c.adaptive_threshold = 0.02
 c.use_denoising = True
 c.denoiser = "OPENIMAGEDENOISE"
+c.denoising_prefilter = "FAST"          # albedo/normal are clean enough; ACCURATE cost +7 s a frame
 c.max_bounces = 8
-c.diffuse_bounces = 3
-c.glossy_bounces = 3
+c.diffuse_bounces = 2
+c.glossy_bounces = 2
 c.transmission_bounces = 4
-c.transparent_max_bounces = 24
+c.transparent_max_bounces = 16
 c.volume_bounces = 0
 c.caustics_reflective = False
 c.caustics_refractive = False

@@ -31,6 +31,15 @@ LENS = 32.0
 FRAME_TOP_EL = math.degrees(math.atan(10.125 / LENS)) - CAM_TILT   # elevation of the frame's top edge
 
 
+FIRE_AHEAD = 1.4     # the campfire waits this far ahead of where he stops (m), one block toward the camera
+
+
+def fire_centre(track):
+    """Centre of the campfire block he runs to: ahead of his stop, so he arrives at it."""
+    x_end = track.x_at(DURATION)
+    return (math.floor(x_end + FIRE_AHEAD) + 0.5, -0.5)
+
+
 def smoothstep(a, b, x):
     if b == a:
         return 1.0 if x >= b else 0.0
