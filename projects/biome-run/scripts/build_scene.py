@@ -6,6 +6,7 @@ moon, falling petals and snow, kicked-up ground, and every keyframe.
 
 Needs assets/mc/ (run scripts/fetch_mc_assets.py once).
 """
+import json
 import math
 import os
 import random
@@ -175,7 +176,7 @@ def new_mat(name, emissive=False):
     return m, nt.nodes, nt.links
 
 
-ROUGH = {"sand": 0.95, "red_sand": 0.95, "snow": 0.72, "gravel": 0.9, "mud": 0.55, "clay": 0.7,
+ROUGH = {"sand": 0.95, "red_sand": 0.95, "snow": 0.72, "gravel": 0.9, "mud": 0.7, "clay": 0.7,
          "stone": 0.8, "calcite": 0.75, "terracotta": 0.85}
 
 
@@ -316,6 +317,8 @@ log(f"world meshes: {len(DATA['meshes'])}, quads {nq}")
 channel(WAVES, 'nodes["Time"].outputs[0].default_value', 0, 0.45 * TIMES)
 X_END = TRACK.x_at(T.DURATION)
 PATH = DATA["path"]
+with open(os.path.join(os.path.dirname(OUT), "path_surface.json"), "w") as fh:   # the footsteps follow the same ground
+    json.dump(PATH, fh)
 
 
 def surface_at(x):
@@ -676,6 +679,20 @@ sky.aerosol_density = 1.0
 sky_str = wn.new("ShaderNodeValue"); sky_str.name = "SkyStrength"
 sky_mul = wn.new("ShaderNodeVectorMath"); sky_mul.operation = "SCALE"
 wl.new(sky.outputs["Color"], sky_mul.inputs[0]); wl.new(sky_str.outputs[0], sky_mul.inputs["Scale"])
+# the sky as a light: the camera and reflections see the physical sky, but the light it sheds on
+# things is 60% desaturated and a fifth dimmer, so grass in morning shade stays green instead of
+# turning teal under the blue dome (the sun does the warm work)
+sky_bw = wn.new("ShaderNodeRGBToBW"); wl.new(sky_mul.outputs[0], sky_bw.inputs[0])
+sky_soft = wn.new("ShaderNodeMix"); sky_soft.data_type = "RGBA"; sky_soft.inputs["Factor"].default_value = 0.6
+wl.new(sky_mul.outputs[0], sky_soft.inputs["A"]); wl.new(sky_bw.outputs[0], sky_soft.inputs["B"])
+sky_dim = wn.new("ShaderNodeVectorMath"); sky_dim.operation = "SCALE"; sky_dim.inputs["Scale"].default_value = 0.8
+wl.new(sky_soft.outputs["Result"], sky_dim.inputs[0])
+sky_lp = wn.new("ShaderNodeLightPath")
+sky_seen = wn.new("ShaderNodeMath"); sky_seen.operation = "MAXIMUM"
+wl.new(sky_lp.outputs["Is Camera Ray"], sky_seen.inputs[0]); wl.new(sky_lp.outputs["Is Glossy Ray"], sky_seen.inputs[1])
+sky_out = wn.new("ShaderNodeMix"); sky_out.data_type = "RGBA"
+wl.new(sky_seen.outputs[0], sky_out.inputs["Factor"])
+wl.new(sky_dim.outputs[0], sky_out.inputs["A"]); wl.new(sky_mul.outputs[0], sky_out.inputs["B"])
 sep = wn.new("ShaderNodeSeparateXYZ"); wl.new(nrm.outputs[0], sep.inputs[0])
 zr = wn.new("ShaderNodeMapRange"); zr.inputs["From Min"].default_value = 0.0; zr.inputs["From Max"].default_value = 0.55
 wl.new(sep.outputs["Z"], zr.inputs["Value"])
@@ -709,7 +726,7 @@ stars_v = wn.new("ShaderNodeValue"); stars_v.name = "Stars"
 star4 = wn.new("ShaderNodeMath"); star4.operation = "MULTIPLY"
 wl.new(star3.outputs[0], star4.inputs[0]); wl.new(stars_v.outputs[0], star4.inputs[1])
 add1 = wn.new("ShaderNodeVectorMath"); add1.operation = "ADD"
-wl.new(sky_mul.outputs[0], add1.inputs[0]); wl.new(night_mul.outputs[0], add1.inputs[1])
+wl.new(sky_out.outputs["Result"], add1.inputs[0]); wl.new(night_mul.outputs[0], add1.inputs[1])
 add2 = wn.new("ShaderNodeVectorMath"); add2.operation = "ADD"
 wl.new(add1.outputs[0], add2.inputs[0]); wl.new(star4.outputs[0], add2.inputs[1])
 
@@ -785,6 +802,72 @@ channel(FOG, 'nodes["Density"].outputs[0].default_value', 0, np.interp(TIMES, [0
 EXPOSURE = np.interp(TIMES, [0, 44, 48, 51, 54, 60], [-0.4, -0.4, 0.3, 1.5, 2.6, 2.85])  # calibrate.py rekeys
 channel(SC, "view_settings.exposure", 0, EXPOSURE)
 log("lighting keyed")
+
+# =============================================================================
+# canopy shade: in the dark forest and the pale garden the crowns close over the path. A plane
+# above the trees, seen only by shadow and diffuse rays, throws blocky dappled shade on him and
+# the ground in front of him (the trees behind the path shade themselves).
+# =============================================================================
+def canopy_mat(name, cov, x0, x1, fade=10.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    N, L = m.node_tree.nodes, m.node_tree.links
+    for n in list(N):
+        N.remove(n)
+
+    def math(op, a, b, clamp=False):
+        n = N.new("ShaderNodeMath"); n.operation = op; n.use_clamp = clamp
+        for i, x in enumerate((a, b)):
+            if isinstance(x, (int, float)):
+                n.inputs[i].default_value = x
+            else:
+                L.new(x, n.inputs[i])
+        return n.outputs[0]
+
+    geo = N.new("ShaderNodeNewGeometry")
+    cell = N.new("ShaderNodeVectorMath"); cell.operation = "SNAP"; cell.inputs[1].default_value = (1.0, 1.0, 1.0)
+    L.new(geo.outputs["Position"], cell.inputs[0])
+    white = N.new("ShaderNodeTexWhiteNoise"); white.noise_dimensions = "3D"
+    L.new(cell.outputs[0], white.inputs["Vector"])
+    clump = N.new("ShaderNodeTexNoise"); clump.noise_dimensions = "3D"
+    clump.inputs["Scale"].default_value = 0.16; clump.inputs["Detail"].default_value = 1.0
+    L.new(cell.outputs[0], clump.inputs["Vector"])
+    sep = N.new("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Position"], sep.inputs[0])
+    f_in = math("DIVIDE", math("SUBTRACT", sep.outputs["X"], x0), fade, clamp=True)
+    f_out = math("DIVIDE", math("SUBTRACT", x1, sep.outputs["X"]), fade, clamp=True)
+    local = math("ADD", cov, math("MULTIPLY", math("SUBTRACT", clump.outputs["Fac"], 0.5), 2.6))
+    thr = math("MULTIPLY", math("MULTIPLY", local, f_in), f_out)
+    solid = math("LESS_THAN", white.outputs["Value"], thr)
+    dif = N.new("ShaderNodeBsdfDiffuse"); dif.inputs["Color"].default_value = (0.025, 0.04, 0.018, 1)
+    tr = N.new("ShaderNodeBsdfTransparent")
+    mx = N.new("ShaderNodeMixShader")
+    L.new(solid, mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(dif.outputs[0], mx.inputs[2])
+    o = N.new("ShaderNodeOutputMaterial"); L.new(mx.outputs[0], o.inputs["Surface"])
+    return m
+
+
+CANOPY_Z = 11.0
+for cname, cov in (("dark_forest", 0.82), ("pale_garden", 0.72)):
+    b = WD.BI_OF[cname]
+    t_mid = 0.5 * (T.BIOMES[b][1] + T.BIOMES[b + 1][1])
+    sd = np.array(T.sun_dir(t_mid))
+    ox, oy = CANOPY_Z * sd[0] / sd[2], CANOPY_Z * sd[1] / sd[2]    # where the shade lands = plane - (ox, oy)
+    gx0, gx1 = float(WD.BORDERS[b]) - 4.0, float(WD.BORDERS[b + 1]) + 4.0   # ground to shade, with the fades
+    if cname == "dark_forest":
+        gx0 -= 4.0                                                  # step into the shade a little before the trees
+    px0, px1 = gx0 + ox, gx1 + ox
+    py0, py1 = -12.0 + oy, 7.0 + oy                               # the sun swings while he is in there
+    me = bpy.data.meshes.new(f"Canopy_{cname}")
+    me.from_pydata([(px0, py0, CANOPY_Z), (px1, py0, CANOPY_Z), (px1, py1, CANOPY_Z), (px0, py1, CANOPY_Z)],
+                   [], [(0, 1, 2, 3)])
+    ob = bpy.data.objects.new(f"Canopy_{cname}", me)
+    me.materials.append(canopy_mat(f"Canopy_{cname}", cov, px0, px1))
+    FX.objects.link(ob)
+    ob.visible_camera = False
+    ob.visible_glossy = False
+    ob.visible_transmission = False
+    ob.visible_volume_scatter = False
+    log(f"canopy over {cname}: x {px0:.0f}..{px1:.0f}, y {py0:.0f}..{py1:.0f}")
 
 # =============================================================================
 # falling things: cherry petals in the grove, snow at the end (geometry nodes,
@@ -1049,7 +1132,19 @@ try:
     for name, val in (("Threshold", 1.0), ("Strength", 0.35), ("Size", 0.6)):
         if name in gl.inputs:
             gl.inputs[name].default_value = val
-    comp.links.new(rl.outputs["Image"], gl.inputs["Image"])
+    # greens that drift teal under sky light are nudged back toward Minecraft's yellow-green
+    hc = comp.nodes.new("CompositorNodeHueCorrect")
+    hcurve = hc.mapping.curves[0]
+    shift = {0.375: -8, 0.4167: -17, 0.4444: -20, 0.4722: -13, 0.5: -2}      # hue (0..1) -> degrees
+    for p in hcurve.points:
+        if round(p.location[0], 4) in shift:
+            p.location = (p.location[0], 0.5 + shift.pop(round(p.location[0], 4)) / 360.0)
+    for x, d in shift.items():
+        hcurve.points.new(x, 0.5 + d / 360.0)
+    hcurve.points.new(0.3333, 0.5)
+    hc.mapping.update()
+    comp.links.new(rl.outputs["Image"], hc.inputs["Image"])
+    comp.links.new(hc.outputs["Image"], gl.inputs["Image"])
     comp.links.new(gl.outputs["Image"], out.inputs[0])
     SC.compositing_node_group = comp
     r.use_compositing = True

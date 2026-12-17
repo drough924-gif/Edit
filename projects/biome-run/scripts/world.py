@@ -319,7 +319,12 @@ def weights():
 
 
 W = weights()
-BI = np.clip(np.searchsorted(BORDERS, U + 1.6 * Perlin(7)(GX / 3.1, GY / 3.1), side="right") - 1, 0, NB - 1)
+# between the lens and the path the border frays more: a straight seam running at the camera looks drawn
+_p7 = Perlin(7)(GX / 3.1, GY / 3.1)
+_off_path = np.maximum(sstep(-0.5, -2.0, GY), sstep(1.5, 4.0, GY))     # the path row itself stays calm
+fray = 1.6 * _p7 + _off_path * (6.0 * (_p7 + 0.7 * Perlin(8)(GX / 1.5, GY / 1.5))
+                                + 2.2 * np.random.default_rng(11).uniform(-1, 1, GX.shape))  # ragged, block by block
+BI = np.clip(np.searchsorted(BORDERS, U + fray, side="right") - 1, 0, NB - 1)
 
 
 # =============================================================================
@@ -460,14 +465,15 @@ Hf = np.where(moon_win, np.minimum(Hf, cap), Hf)
 # --- near the path: flat foreground and path, terrain rises behind him ---
 near_up = sstep(2.0, 9.0, GY)
 near_dn = sstep(1.5, 4.0, GY)
-Hf = np.where(Hf > 0, Hf * near_up, Hf * near_dn)
-fg = GY < 0
+# the river keeps its bed right up to the lens: it runs under the bridge and past the camera
+Hf = np.where(Hf > 0, Hf * near_up, np.where(RIVER, Hf, Hf * near_dn))
+fg = (GY < 0) & ~RIVER
 dunes = (BI == 0) & (GY < -7) & (fbm(GX / 9, GY / 9, 321) > 0.25)
 Hf = np.where(fg, np.where(dunes, 1.0, 0.0), Hf)
 H = np.round(Hf).astype(int)
-H[:, J0] = 0                                       # the path itself
-H[:, J0 + 1] = np.maximum(H[:, J0 + 1], 0)
-H[:, J0 - 1] = np.maximum(H[:, J0 - 1], 0)
+H[:, J0] = np.where(RIVER[:, J0], H[:, J0], 0)     # the path itself (the bridge carries it over the river)
+for _j in (J0 - 1, J0 + 1):
+    H[:, _j] = np.where(RIVER[:, _j], H[:, _j], np.maximum(H[:, _j], 0))
 WATER = (H <= -1) & ~LAKE
 log(f"grid {H.shape}, visible cells {VIS.sum()}, height {H.min()}..{H.max()}")
 
@@ -1070,7 +1076,7 @@ def place_trees():
                     elif r < 0.2:
                         oak(x, y, height_at(x, y), fol)
                     else:
-                        dark_oak(x, y, height_at(x, y))
+                        dark_oak(x, y, height_at(x, y), tint=fol)      # dark oak leaves take the foliage colour
         elif name == "pale_garden":
             for x, y in cells_of(b, 7, 230, 6.5, 1.5):
                 if dry(x, y):
@@ -1182,13 +1188,17 @@ def bridge():
     x0, x1 = min(xs) - 1, max(xs) + 1
     for x in range(x0, x1 + 1):
         for y in (-1, 0, 1, 2):
-            VOX[(x, y, -1)] = PLANKS
-    for x in (x0, x1):                                     # posts down into the river bed
+            if height_at(x, y) <= -1:        # over the water only: on a bank the plank's top would share the ground's
+                VOX[(x, y, -1)] = PLANKS
+    for x in (min(xs), max(xs)):                           # posts down into the river bed
         for y in (-1, 2):
             for z in range(height_at(x, y), -1):
                 VOX[(x, y, z)] = LOGS["oak"]
-    log(f"bridge x {x0}..{x1}")
-    return [x0, x1 + 1]
+    deck = [x for x in range(x0, x1 + 1) if VOX.get((x, 0, -1)) == PLANKS]
+    if not deck:
+        return []
+    log(f"bridge x {deck[0]}..{deck[-1]}")
+    return [deck[0], deck[-1] + 1]
 
 
 # --- foreground wipes ----------------------------------------------------------
@@ -1463,7 +1473,8 @@ def voxel_faces(sink):
             elif solid(nx, ny, nz):
                 continue
             face = "top" if d[2] == 1 else ("bottom" if d[2] == -1 else "side")
-            under = z < 0 and WATER[x - XMIN, y - YMIN] if in_grid(x, y) else False
+            # a block at z = -1 tops out at 0, above the water line (-0.125): its top face is dry
+            under = (z < -1 or (z == -1 and d[2] != 1)) and WATER[x - XMIN, y - YMIN] if in_grid(x, y) else False
             buckets.setdefault((blk[face], d, b == SNOW_LAYER, under, WCOL[x - XMIN, y - YMIN] if under else 0),
                                []).append((x, y, z))
     for (m, d, thin, under, wc), pos in buckets.items():

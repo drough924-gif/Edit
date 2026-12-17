@@ -35,7 +35,7 @@ t0 = time.time()
 # (the forests sit a little darker than the open land, so the canopy still reads as shade)
 KEY_T = [0.0, 4.0, 7.0, 9.5, 12.5, 15.5, 18.5, 21.5, 24.0, 26.5, 29.0, 31.5, 34.0, 37.0, 40.0, 43.0,
          46.0, 48.8, 50.8, 53.0, 55.5, 60.0]
-KEY_V = [0.26, 0.29, 0.30, 0.24, 0.22, 0.24, 0.14, 0.17, 0.22, 0.23, 0.24, 0.25, 0.30, 0.31, 0.29, 0.27,
+KEY_V = [0.26, 0.29, 0.30, 0.24, 0.22, 0.24, 0.14, 0.12, 0.22, 0.23, 0.24, 0.25, 0.30, 0.31, 0.29, 0.27,
          0.20, 0.17, 0.115, 0.08, 0.063, 0.058]
 # under a canopy the haze is shaded too: the fog (sampled from the open sky) is dimmed there,
 # or the distance turns milky white once the exposure lifts the shade
