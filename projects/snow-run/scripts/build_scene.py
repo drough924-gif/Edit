@@ -372,17 +372,25 @@ h_ic = behind * np.clip(0.2 + 0.7 * fbm(GX / 22, GY / 22, 20), 0, None)
 edge = 3.6 + 1.4 * Perlin(31)(GX / 9, 0.3)
 down = np.clip((GY - edge) * 1.25, 0, None)
 valley = np.minimum(down, 22 + 2.0 * fbm(GX / 14, GY / 14, 32))
-far_rise = np.clip(GY - 58, 0, None) * 0.62 * (0.55 + 0.9 * ridged(GX / 38, GY / 55, 33))
 mounds = 2.4 * np.clip(fbm(GX / 6, GY / 6, 35), 0, None) * (1 - sstep(3.5, 9, GY)) * sstep(1.5, 3.5, GY)
-# terraced like vanilla snowy slopes: snow benches with short stone cliffs between them
-rise = np.minimum(far_rise, 44)
-bench = 5.0 + 2.0 * fbm(GX / 40, GY / 40, 36)
-u = rise / bench
-rise = bench * (np.floor(u) + sstep(0.78, 1.0, u - np.floor(u)))
-h_sl = -valley + rise + mounds
+h_sl = -valley + mounds
+# beyond the valley the slopes climb to a ridge: a skyline of peaks and saddles that falls away
+# again behind its crest, rises gently out of the ice-spike field and sinks into the grove.
+# Low benches like vanilla snowy slopes, so from below it reads as a white staircase.
+crest = 5.0 + 23.0 * ridged(GX / 19, 0.37, 37) ** 1.6                 # peak height above the path
+ramp = -22.0 + np.clip(GY - 58, 0, None) * 0.62 * (0.55 + 0.9 * ridged(GX / 38, GY / 55, 33))
+w_ridge = sstep(B_SLOPE - 24, B_SLOPE + 6, bx) * (1 - sstep(B_GROVE - 6, B_GROVE + 24, bx))
+smooth = np.minimum(ramp, crest) - 0.8 * np.clip(ramp - crest, 0, None)
+ridge_slope = np.hypot(*np.gradient(np.where(smooth > 0, smooth * w_ridge, smooth)))
+bench = 2.4 + 1.0 * fbm(GX / 40, GY / 40, 36)
+u = np.clip(smooth + 22.0, 0, None) / bench
+ridge = -22.0 + bench * (np.floor(u) + sstep(0.55, 1.0, u - np.floor(u)))
+ridge = np.where(ridge > 0, ridge * w_ridge, ridge)
 # grove: rolling forest floor rising gently
 h_gr = behind * np.minimum(0.8 + 2.4 * fbm(GX / 16, GY / 16, 40) + np.clip(GY - 16, 0, None) * 0.2, 14)
 h_near = W[0] * h_pl * fade + W[1] * h_ic * fade + W[2] * h_sl + W[3] * h_gr * fade
+on_ridge = ridge > h_near + 0.5
+h_near = np.maximum(h_near, ridge)
 # far mountains; lower on the left, where the sun goes down behind them
 mount = (sstep(100, 165, GY) * (4 + 24 * ridged(GX / 85, GY / 85, 50)) + sstep(170, 300, GY) * 8) \
     * (0.5 + 0.5 * sstep(0, 70, GX))
@@ -400,7 +408,10 @@ TOP = np.full(H.shape, GRASS_SNOW)
 TOP[biome == 1] = SNOW
 TOP[biome == 2] = SNOW
 TOP[(biome == 2) & (n_patch > 0.2)] = POWDER
-TOP[(biome == 2) & (steep >= 3) & (n_small > 0.0)] = STONE
+# rock shows through in a few coherent outcrops where the ridge is steepest, not as scattered blocks
+rock = fbm(GX / 13, GY / 13, 38)
+TOP[on_ridge & (H > 3) & (ridge_slope > 0.62) & (rock > 0.05)] = STONE
+TOP[(biome == 2) & ~on_ridge & (steep >= 3) & (rock > 0.15)] = STONE
 TOP[(biome == 3) & (n_patch > 0.15)] = SNOW
 TOP[(biome == 3) & (n_patch > 0.45)] = POWDER
 TOP[far] = np.where(steep[far] >= 3, STONE, SNOW)
@@ -901,10 +912,11 @@ def interp_table(table, x):
     return np.stack([np.interp(x, xs, cols[:, k]) for k in range(cols.shape[1])], -1)
 
 
-SUN_COLOR = interp_table([(-3, (1.0, 0.22, 0.06)), (0, (1.0, 0.32, 0.10)), (3, (1.0, 0.43, 0.17)),
-                          (7, (1.0, 0.56, 0.28)), (12, (1.0, 0.68, 0.42)), (18, (1.0, 0.80, 0.58)),
-                          (25, (1.0, 0.90, 0.76)), (45, (1.0, 0.97, 0.92))], SUN_EL)   # golden hour, graded warm
-SUN_POWER = 5.0 * (0.30 + 0.70 * sstep(2, 30, SUN_EL)) * sstep(-1.2, 2.5, SUN_EL)
+SUN_COLOR = interp_table([(-3, (1.0, 0.20, 0.05)), (0, (1.0, 0.30, 0.08)), (3, (1.0, 0.40, 0.13)),
+                          (6, (1.0, 0.50, 0.20)), (10, (1.0, 0.62, 0.32)), (15, (1.0, 0.74, 0.48)),
+                          (22, (1.0, 0.86, 0.68)), (30, (1.0, 0.93, 0.84)), (45, (1.0, 0.97, 0.92))], SUN_EL)
+# a low sun is dimmed by the long path through the air, but stays strong next to the twilight sky
+SUN_POWER = 5.0 * (0.55 + 0.45 * sstep(2, 30, SUN_EL)) * sstep(-1.2, 2.5, SUN_EL)
 
 sun_data = bpy.data.lights.new("Sun", "SUN")
 sun_data.angle = math.radians(1.1)
@@ -941,7 +953,7 @@ FILL.visible_glossy = False
 channel(fill_data, "energy", 0, 18.0 * sstep(10.5, 13.5, TIMES))
 
 
-def sky_sprite(name, tex, core_deg, dist, dirs, power):
+def sky_sprite(name, tex, core_deg, dist, dirs, power, tint=None):
     """Square vanilla sun/moon sprite, drawn additively, always facing the camera."""
     im = image(tex)
     w, h = im.size
@@ -958,7 +970,11 @@ def sky_sprite(name, tex, core_deg, dist, dirs, power):
     tx = N.new("ShaderNodeTexImage"); tx.image = im; tx.interpolation = "Closest"; tx.extension = "CLIP"
     em = N.new("ShaderNodeEmission")
     st = N.new("ShaderNodeValue"); st.name = "Power"; st.outputs[0].default_value = 1.0
-    L.new(tx.outputs["Color"], em.inputs["Color"]); L.new(st.outputs[0], em.inputs["Strength"])
+    tn = N.new("ShaderNodeRGB"); tn.name = "Tint"; tn.outputs[0].default_value = (1, 1, 1, 1)
+    mul = N.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"
+    mul.inputs["Factor"].default_value = 1.0
+    L.new(tx.outputs["Color"], mul.inputs["A"]); L.new(tn.outputs[0], mul.inputs["B"])
+    L.new(mul.outputs["Result"], em.inputs["Color"]); L.new(st.outputs[0], em.inputs["Strength"])
     tp = N.new("ShaderNodeBsdfTransparent")
     add = N.new("ShaderNodeAddShader")
     L.new(tp.outputs[0], add.inputs[0]); L.new(em.outputs[0], add.inputs[1])
@@ -970,10 +986,13 @@ def sky_sprite(name, tex, core_deg, dist, dirs, power):
     ob.rotation_mode = "QUATERNION"
     channels(ob, "rotation_quaternion", quats_facing(-dirs))
     channel(m.node_tree, 'nodes["Power"].outputs[0].default_value', 0, power)
+    if tint is not None:
+        channels(m.node_tree, 'nodes["Tint"].outputs[0].default_value', np.concatenate([tint, np.ones((NF, 1))], 1))
     return ob
 
 
-SUN_SPRITE = sky_sprite("SunSprite", "sun", 7.0, 4200.0, SUN_D, 60.0 * sstep(-2, 1, SUN_EL) * (0.55 + 0.45 * sstep(0, 20, SUN_EL)))
+SUN_SPRITE = sky_sprite("SunSprite", "sun", 7.0, 4200.0, SUN_D, 60.0 * sstep(-2, 1, SUN_EL) * (0.55 + 0.45 * sstep(0, 20, SUN_EL)),
+                        tint=SUN_COLOR ** 0.6)
 MOON_SPRITE = sky_sprite("MoonSprite", "full_moon", 6.0, 4000.0, MOON_D, 6.0 * sstep(9.5, 12.5, TIMES))
 
 # world: physical sky by day, deep blue night with square stars
@@ -1234,20 +1253,23 @@ def emit(obs, spawns):
         i0 = int(math.ceil(t0 * T.FPS))
         if i0 - 1 >= 0:
             loc[slot, i0 - 1] = p0; scl[slot, i0 - 1] = 0.0
+        t_land = 1e9
+        if grav > 0:
+            vz, dz = vel[2], p0[2] - 0.03
+            t_land = (vz + math.sqrt(max(0.0, vz * vz + 2 * grav * dz))) / grav
         for i in range(i0, min(NF, i0 + int(life * T.FPS) + 2)):
             tt = i / T.FPS - t0
             if tt > life:
                 scl[slot, i] = 0.0
                 loc[slot, i] = loc[slot, i - 1]
                 continue
-            p = np.array(p0) + np.array(vel) * tt + np.array([0, 0, -0.5 * grav * tt * tt])
-            if p[2] < 0.03 and grav > 0:
-                p[2] = 0.03
-            fade = 1 - ss(life * 0.55, life, tt)
+            ta = min(tt, t_land)
+            p = np.array(p0) + np.array(vel) * ta + np.array([0, 0, -0.5 * grav * ta * ta])
+            fade = (1 - ss(life * 0.55, life, tt)) * (1 - ss(t_land, t_land + 0.12, tt))
             g = 1 + grow * tt
             loc[slot, i] = p
             scl[slot, i] = size * fade * g
-            rot[slot, i] = np.array(spin) * tt
+            rot[slot, i] = np.array(spin) * ta
     for k, o in enumerate(obs):
         channels(o, "location", loc[k])
         channels(o, "scale", np.repeat(scl[k][:, None], 3, 1))
@@ -1271,7 +1293,11 @@ for (tf, legi) in TRACK.footfalls():
             vel = (v * part_rng.uniform(0.0, 0.35), part_rng.uniform(-0.6, 0.6), part_rng.uniform(1.0, 2.6) * (0.6 + 0.4 * run))
         kick.append((tf, part_rng.uniform(0.35, 0.6), (fx + part_rng.uniform(-0.1, 0.1), fy + part_rng.uniform(-0.08, 0.08), 0.05),
                      vel, part_rng.uniform(0.045, 0.09), [part_rng.uniform(-14, 14) for _ in range(3)], 11.0, 0.0))
-emit(pool("Kick", 90, MATS["snow"]), kick)
+KICK_MAT = block_mat("kick_snow", "snow", rough=0.55, spec=0.45, translucent=0.5)
+KICK_OBS = pool("Kick", 90, KICK_MAT)
+for o in KICK_OBS:
+    o.visible_shadow = False
+emit(KICK_OBS, kick)
 
 breath_mat, N, L = new_mat("Breath")
 bb = N.new("ShaderNodeBsdfPrincipled")

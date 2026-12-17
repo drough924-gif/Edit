@@ -4,3 +4,5 @@ assets/mc/
 out/
 *.blend1
 __pycache__/
+# CC0 field recordings: fetched by scripts/fetch_ambience.py
+assets/ambience/

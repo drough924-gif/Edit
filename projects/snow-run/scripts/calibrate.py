@@ -33,8 +33,8 @@ t0 = time.time()
 # target brightness (log-average, linear) for each part of the day: bright snowy day, a little
 # darker through golden hour and sunset, then about 3 stops down for the night - dark enough
 # that moonlit snow reads blue-grey instead of daylight white, while the campfire keeps the end warm
-KEY_T = [0.0, 6.0, 9.0, 10.6, 11.8, 12.8, 13.8, 17.0]
-KEY_V = [0.30, 0.27, 0.19, 0.13, 0.085, 0.058, 0.045, 0.036]
+KEY_T = [0.0, 6.0, 8.0, 9.0, 10.0, 10.6, 11.4, 12.2, 12.8, 13.8, 17.0]
+KEY_V = [0.30, 0.27, 0.21, 0.16, 0.10, 0.075, 0.05, 0.042, 0.045, 0.045, 0.036]
 STEP = 0.25
 times = np.arange(0.0, T.DURATION + 1e-6, STEP)
 frames = [int(round(t * T.FPS)) + 1 for t in times]
