@@ -373,8 +373,8 @@ print(f"[audio] {len(falls)} footsteps: " + ", ".join(f"{k} {v}" for k, v in cou
 # the plank bridge booms a little under him
 for tf, leg in falls:
     if surface_at(TRACK.x_at(tf)) == "wood":
-        place(feet, fft_band(STEP["wood"][rng.integers(len(STEP["wood"]))], hi=420), tf + 0.008, gain=-10,
-              rate=0.55, pan=-0.1)
+        place(feet, fft_band(STEP["wood"][rng.integers(len(STEP["wood"]))], hi=420), tf + 0.008, gain=-17,
+              rate=0.7, pan=-0.1)
 
 # =============================================================================
 # the brake: every braking step digs in and scrapes forward through the snow (a short burst of
@@ -531,7 +531,7 @@ for tb, (_, a, z) in zip(T.T_BREATH, segs[:2]):
     k = int(0.03 * SR)
     exh[:k] *= np.linspace(0, 1, k)[:, None]
     exh[-int(0.2 * SR):] *= np.linspace(1, 0, int(0.2 * SR))[:, None]
-    place(breath, fft_band(exh, lo=150, hi=6000), tb - 0.03, gain=-17, pan=-0.2)
+    place(breath, fft_band(exh, lo=150, hi=6000), tb - 0.03, gain=-19, pan=-0.2)
 breath = reverb(breath, rt60=1.6, wet=0.18)
 
 # =============================================================================

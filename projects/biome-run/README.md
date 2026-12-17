@@ -66,7 +66,7 @@ For a native 4K render, add `--scale 200` to the `render.py` call in `render_fin
 | soundtrack | `python3 scripts/make_audio.py [--stems] [--report]` | `out/soundtrack.wav` |
 | motion preview, 15 fps | `blender -b out/biome_run.blend --python scripts/render.py -- --range 1-3600 --step 4 --scale 20 --samples 4 --out out/preview` | `out/preview/` |
 | final frames, odd frames first | `bash scripts/render_final.sh` | `out/frames/`, `out/final.log` |
-| encode | `bash scripts/encode.sh preview \| sofar DIR \| 540 \| 30 \| 60 \| 4k` | `out/*.mp4` |
+| encode | `bash scripts/encode.sh preview \| sofar DIR \| full DIR \| 30 \| 60 \| 4k` | `out/*.mp4` |
 
 `render.py` can be resumed: frames already on disk are skipped, and each frame is written
 under a temporary name first, so a stopped job never leaves half a frame. `--limit N` stops

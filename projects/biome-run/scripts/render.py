@@ -8,6 +8,7 @@ Options:
     --step 2               with --range: every 2nd frame (odd frames first = a complete 30 fps cut)
     --limit 90             stop after rendering this many frames (keeps one job under a time budget)
     --scale 50             resolution percentage (default 100 = 1920x1080)
+    --res 1280x720         an exact frame size (then --scale applies on top of it)
     --samples 64           max samples (adaptive)
     --out DIR              output folder (default out/frames)
     --gpu auto             render on the graphics card: auto, OPTIX, CUDA, HIP, METAL or ONEAPI
@@ -31,6 +32,8 @@ root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 out = os.path.abspath(opt.get("out", os.path.join(root, "out", "frames")))
 os.makedirs(out, exist_ok=True)
 sc.render.resolution_percentage = int(opt.get("scale", 100))
+if "res" in opt:                         # an exact size, e.g. 1280x720
+    sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in opt["res"].lower().split("x"))
 if "samples" in opt:
     sc.cycles.samples = int(opt["samples"])
 if "threshold" in opt:
