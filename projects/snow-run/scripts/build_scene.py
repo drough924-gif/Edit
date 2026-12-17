@@ -194,12 +194,15 @@ def new_mat(name, emissive=False):
 
 
 def block_mat(name, tex, rough=0.85, spec=0.35, tint=None, alpha=False, translucent=0.0,
-              bump=0.0, ior=1.45, fog=True, coat=0.0):
+              bump=0.0, ior=1.45, fog=True, coat=0.0, sat=1.0):
     m, N, L = new_mat(name)
     tx = N.new("ShaderNodeTexImage"); tx.image = image(tex)
     tx.interpolation = "Closest"; tx.extension = "EXTEND"
     b = N.new("ShaderNodeBsdfPrincipled")
     col = tx.outputs["Color"]
+    if sat != 1.0:
+        hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = sat
+        L.new(col, hs.inputs["Color"]); col = hs.outputs["Color"]
     if tint:
         mt = N.new("ShaderNodeMix"); mt.data_type = "RGBA"; mt.blend_type = "MULTIPLY"
         mt.inputs["Factor"].default_value = 1.0
@@ -239,17 +242,17 @@ def block_mat(name, tex, rough=0.85, spec=0.35, tint=None, alpha=False, transluc
 
 LEAF_TINT = (0x61 / 255, 0x99 / 255, 0x61 / 255)   # vanilla spruce foliage colour
 MATS = {
-    "snow": block_mat("snow", "snow", rough=0.55, spec=0.45),
+    "snow": block_mat("snow", "snow", rough=0.72, spec=0.2),
     "grass_block_snow": block_mat("grass_block_snow", "grass_block_snow", rough=0.9),
     "dirt": block_mat("dirt", "dirt", rough=0.95, spec=0.2),
     "stone": block_mat("stone", "stone", rough=0.8),
     "powder_snow": block_mat("powder_snow", "powder_snow", rough=0.7, spec=0.35),
-    "packed_ice": block_mat("packed_ice", "packed_ice", rough=0.12, spec=0.6, ior=1.31, coat=0.3),
-    "blue_ice": block_mat("blue_ice", "blue_ice", rough=0.06, spec=0.7, ior=1.31, coat=0.5),
+    "packed_ice": block_mat("packed_ice", "packed_ice", rough=0.18, spec=0.5, ior=1.31, coat=0.15, sat=0.72),
+    "blue_ice": block_mat("blue_ice", "blue_ice", rough=0.08, spec=0.6, ior=1.31, coat=0.3, sat=0.8),
     "spruce_log": block_mat("spruce_log", "spruce_log", rough=0.9),
     "spruce_log_top": block_mat("spruce_log_top", "spruce_log_top", rough=0.9),
     "spruce_leaves": block_mat("spruce_leaves", "spruce_leaves", rough=0.75, tint=LEAF_TINT, alpha=True,
-                               translucent=0.22),
+                               translucent=0.05),
 }
 
 # block id -> (top, side, bottom) textures
@@ -342,9 +345,8 @@ def collection(name):
 # =============================================================================
 XMIN, XMAX, YMIN, YMAX = -160, 260, -16, 320
 X_END = TRACK.x_at(T.DURATION)
-B_ICE = TRACK.x_at(T.T_ICE) + T.CAM_LEAD
-B_SLOPE = TRACK.x_at(T.T_SLOPE) + T.CAM_LEAD
-B_GROVE = TRACK.x_at(T.T_GROVE) + T.CAM_LEAD
+CAM_END, _, LENS_END, _ = T.camera(T.DURATION, TRACK)
+B_ICE, B_SLOPE, B_GROVE = T.biome_borders(TRACK)
 log(f"biome borders x: ice {B_ICE:.1f}  slope {B_SLOPE:.1f}  grove {B_GROVE:.1f}  stop {X_END:.1f}")
 
 I = np.arange(XMIN, XMAX)
@@ -367,16 +369,27 @@ h_ic = behind * np.clip(0.2 + 0.7 * fbm(GX / 22, GY / 22, 20), 0, None)
 edge = 3.6 + 1.4 * Perlin(31)(GX / 9, 0.3)
 down = np.clip((GY - edge) * 1.25, 0, None)
 valley = np.minimum(down, 22 + 2.0 * fbm(GX / 14, GY / 14, 32))
-far_rise = np.clip(GY - 58, 0, None) * 0.62 * (0.55 + 0.9 * ridged(GX / 38, GY / 55, 33))
+far_rise = np.clip(GY - 58, 0, None) * 0.36 * (0.45 + 0.9 * ridged(GX / 38, GY / 55, 33))
 mounds = 2.4 * np.clip(fbm(GX / 6, GY / 6, 35), 0, None) * (1 - sstep(3.5, 9, GY)) * sstep(1.5, 3.5, GY)
-h_sl = -valley + np.minimum(far_rise, 60) + mounds
+h_sl = -valley + np.minimum(far_rise, 28) + mounds
 # grove: rolling forest floor rising gently
 h_gr = behind * np.minimum(0.8 + 2.4 * fbm(GX / 16, GY / 16, 40) + np.clip(GY - 16, 0, None) * 0.2, 14)
-h_near = W[0] * h_pl * fade + W[1] * h_ic * fade + W[2] * h_sl + W[3] * h_gr * fade
+# the vista: where he stops, the grove opens onto a frozen valley, so the night sky,
+# the moon and the aurora are open behind him in the last shot
+VISTA_HALF = math.degrees(math.atan(18.0 / LENS_END)) + 4.0
+half_w = 2.0 + np.clip(GY - CAM_END[1], 0, None) * math.tan(math.radians(VISTA_HALF))
+VISTA = W[3] * (1 - sstep(-3.0, 2.0, np.abs(GX - CAM_END[0]) - half_w))
+v_drop = np.minimum(np.clip(GY - 6.5, 0, None) * 1.35, 16 + 1.5 * fbm(GX / 12, GY / 12, 44))
+h_gr = h_gr * (1 - VISTA) - VISTA * v_drop
+h_near = W[0] * h_pl * fade + W[1] * h_ic * fade + W[2] * h_sl + W[3] * h_gr * np.maximum(fade, VISTA)
 mount = sstep(100, 165, GY) * (4 + 24 * ridged(GX / 85, GY / 85, 50)) + sstep(170, 300, GY) * 8
+# beyond the lake the mountains stay low, so the last shot is mostly open sky
+mount = mount * (1 - 0.6 * VISTA) - VISTA * 14 * (1 - sstep(105, 150, GY))
 far = (mount >= h_near) & (GY > 100)
 H = np.round(np.where(far, mount, h_near)).astype(int)
 H[:, J + 0.5 < 2.5] = 0                                            # path + foreground stay flat
+LAKE = (VISTA > 0.5) & (H <= -13) & ~far
+H[LAKE] = -14                                                      # the frozen lake is dead flat
 
 biome = np.argmax(W + 0.18 * Perlin(7)(GX / 3.1, GY / 3.1)[None], axis=0)
 pad = np.pad(H, 1, mode="edge")
@@ -391,9 +404,13 @@ TOP[(biome == 2) & (n_patch > 0.2)] = POWDER
 TOP[(biome == 2) & (steep >= 3) & (n_small > 0.0)] = STONE
 TOP[(biome == 3) & (n_patch > 0.15)] = SNOW
 TOP[(biome == 3) & (n_patch > 0.45)] = POWDER
+TOP[(biome == 2) & (steep >= 2) & (n_small > 0.35)] = STONE
+TOP[(VISTA > 0.5) & ~LAKE & ~far] = SNOW
+TOP[LAKE] = PACKED_ICE
 TOP[far] = np.where(steep[far] >= 3, STONE, SNOW)
 SUB = np.full(H.shape, DIRT)
 SUB[(biome == 2) | far] = SNOW
+SUB[LAKE] = PACKED_ICE
 
 
 def block_at_depth(top, sub, d):
@@ -435,6 +452,34 @@ for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
     pos = np.stack([ii[sel][rep], jj[sel][rep], k], -1)
     for bt in np.unique(blk):
         terrain.add(FACES[int(bt)][1], pos[blk == bt], (dx, dy, 0))
+
+# snow layers (1/8 block steps) on the flat ground in front of and just behind the path,
+# so the foreground has texture and parallax instead of one flat white plane
+LAYER_J = [j for j in range(-4, 4) if j != 0]            # row j = 0 is the path he runs on
+lx = np.arange(XMIN, XMAX)
+LAYERS = {}
+for j in LAYER_J:
+    y = j + 0.5
+    n = 1.6 + 3.2 * fbm(lx / 6.5, np.full(lx.shape, y / 6.5), 61, 3) + 1.2 * Perlin(62)(lx / 2.1, y / 2.1 + 9.0)
+    n = np.clip(np.round(n), 0, 3).astype(int)
+    if j == -1 or j == 1:
+        n = np.minimum(n, 2)                              # keep his feet clear
+    LAYERS[j] = n
+for j, n in LAYERS.items():
+    for k in range(1, 4):
+        xs = lx[n == k]
+        if len(xs) == 0:
+            continue
+        pos = np.stack([xs, np.full(len(xs), j), np.zeros(len(xs))], -1)
+        terrain.add("snow", pos, (0, 0, 1), zscale=k / 8)
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+            if dx:
+                nb = np.roll(n, -dx)
+            else:
+                nb = LAYERS.get(j + dy, np.zeros_like(n))
+            sel = nb[n == k] < k
+            if sel.any():
+                terrain.add("snow", pos[sel], (dx, dy, 0), zscale=k / 8)
 
 # =============================================================================
 # features: spruce trees, ice spikes, snow layers
@@ -496,15 +541,18 @@ def ice_spike(x, y, height, radius):
 
 
 # final-frame camera, used to keep a clear window toward the moon
-CAM_END = (X_END + T.CAM_LEAD, 0.5 - T.CAM_DIST)
 moon_az_end, moon_el_end = T.az_el(T.moon_dir(T.DURATION))
 
 
 def blocks_moon(x, y, top):
     dx, dy = x + 0.5 - CAM_END[0], y + 0.5 - CAM_END[1]
     az = math.degrees(math.atan2(dx, dy))
-    el = math.degrees(math.atan2(top - T.CAM_HEIGHT, math.hypot(dx, dy)))
-    return abs(az - moon_az_end) < 9 and el > moon_el_end - 6.5
+    el = math.degrees(math.atan2(top - CAM_END[2], math.hypot(dx, dy)))
+    return abs(az - moon_az_end) < 10 and el > moon_el_end - 7.5
+
+
+def in_vista(x, y):
+    return XMIN <= x < XMAX and YMIN <= y < YMAX and VISTA[x - XMIN, y - YMIN] > 0.25
 
 
 # snowy plains: a few lone spruces and an igloo
@@ -543,10 +591,13 @@ def igloo(cx, cy):
 igloo(4, 16)
 
 
+SPIKE_TOP_EL = 12.5   # spike tips stay well inside the frame, so the field reads as spikes, not a wall
+
+
 def visible_height(y):
     """Tallest thing at depth y whose tip still sits inside the top of the frame."""
     d = y + 0.5 - (0.5 - T.CAM_DIST)
-    return T.CAM_HEIGHT + d * math.tan(math.radians(T.FRAME_TOP_EL - 1.5))
+    return T.CAM_HEIGHT + d * math.tan(math.radians(SPIKE_TOP_EL))
 
 
 spikes = []
@@ -562,13 +613,13 @@ def place_spike(x, y, h):
 lo, hi = int(B_ICE) + 1, int(B_SLOPE) - 2
 for _ in range(4):                                        # small ones near the path
     y = rnd.randint(6, 11)
-    place_spike(rnd.randint(lo, hi), y, visible_height(y) * rnd.uniform(0.45, 0.75))
-for _ in range(26):                                       # the main field, tips mostly in frame
+    place_spike(rnd.randint(lo, hi), y, visible_height(y) * rnd.uniform(0.4, 0.7))
+for _ in range(15):                                       # the main field, tips in frame
     y = rnd.randint(12, 45)
-    place_spike(rnd.randint(lo - 2, hi + 2), y, visible_height(y) * rnd.uniform(0.55, 1.12))
-for _ in range(22):                                       # tall ones far back
+    place_spike(rnd.randint(lo, hi + 2), y, visible_height(y) * rnd.uniform(0.4, 1.0))
+for _ in range(12):                                       # a few tall ones far back
     y = rnd.randint(45, 100)
-    place_spike(rnd.randint(lo - 12, hi + 12), y, visible_height(y) * rnd.uniform(0.6, 1.1))
+    place_spike(rnd.randint(lo + 4, hi + 12), y, visible_height(y) * rnd.uniform(0.45, 0.95))
 log(f"ice spikes: {len(spikes)}")
 
 # grove: dense, tall spruces (kept off the path and out of the moon window)
@@ -578,13 +629,71 @@ while gx < 175:
     while gy < 70:
         x = gx + rnd.randint(-1, 1)
         y = gy + rnd.randint(-1, 1)
-        if x >= B_GROVE - 6 + rnd.randint(-2, 2) and rnd.random() < 0.82:
+        near = y < 11
+        if y < 8:                                         # no crowns hanging over his path
+            gy += rnd.randint(4, 6)
+            continue
+        if x >= B_GROVE - 6 + rnd.randint(-2, 2) and rnd.random() < (0.5 if near else 0.82):
             trunk = rnd.randint(8, 13)
             clearing = abs(x - X_END) < 4.5 and y < 13
-            if not clearing and not blocks_moon(x, y, height_at(x, y) + trunk + 1):
+            if (not clearing and not in_vista(x, y) and height_at(x, y) > -2
+                    and not blocks_moon(x, y, height_at(x, y) + trunk + 1)):
                 spruce(x, y, trunk, 3 if trunk > 10 else 2)
         gy += rnd.randint(4, 6)
     gx += rnd.randint(4, 5)
+
+# spruces dotted over the far snowy slopes, for scale
+for _ in range(45):
+    x = rnd.randint(int(B_SLOPE) - 4, int(B_GROVE) + 4)
+    y = rnd.randint(70, 125)
+    xi, yi = x - XMIN, y - YMIN
+    if biome[xi, yi] == 2 and steep[xi, yi] <= 1 and TOP[xi, yi] != STONE:
+        spruce(x, y, rnd.randint(6, 10), 2)
+
+# trees on the valley rims around the lake, so the last shot has dark framing at its sides
+for _ in range(60):
+    x = int(CAM_END[0]) + rnd.randint(-70, 70)
+    y = rnd.randint(14, 95)
+    if (biome[x - XMIN, y - YMIN] == 3 and not in_vista(x, y) and height_at(x, y) > -2
+            and not blocks_moon(x, y, height_at(x, y) + 12)):
+        spruce(x, y, rnd.randint(7, 12), 2)
+
+# =============================================================================
+# foreground wipes: a few things pass very close to the camera, which sells the speed
+# =============================================================================
+WIPE_Y = -4                                              # about 3 m in front of the camera
+
+
+def near_trunk(x):
+    """A bare spruce trunk right in front of the lens; its crown is far above the frame."""
+    for z in range(0, 14):
+        VOX[(x, WIPE_Y, z)] = LOG
+    for z in range(6, 15):
+        r = 2 if z < 12 else 1
+        for dx in range(-r, r + 1):
+            for dy in range(-r, r + 1):
+                if abs(dx) == r and abs(dy) == r:
+                    continue
+                if (x + dx, WIPE_Y + dy, z) not in VOX:
+                    VOX[(x + dx, WIPE_Y + dy, z)] = LEAVES
+    VOX[(x, WIPE_Y, 15)] = LEAVES
+
+
+def near_spike(x, h):
+    for z in range(0, h):
+        f = z / h
+        r = 0.9 * (1 - f) ** 1.4 + 0.3
+        ri = int(math.ceil(r))
+        for dx in range(-ri, ri + 1):
+            for dy in range(-1, 2):
+                if math.hypot(dx, dy * 1.6) <= r:
+                    VOX[(x + dx, WIPE_Y + dy, z)] = PACKED_ICE
+
+
+WIPES = T.wipe_blocks(TRACK)                             # both trunks pass while he sprints
+near_spike(WIPES["spike"], 7)
+near_trunk(WIPES["trunk1"])
+near_trunk(WIPES["trunk2"])
 
 # snow layers on every leaf with open sky above it
 for (x, y, z), b in list(VOX.items()):
@@ -658,12 +767,16 @@ def cloud_layer():
     bsdf = N.new("ShaderNodeBsdfPrincipled")
     bsdf.inputs["Base Color"].default_value = (0.96, 0.97, 1.0, 1)
     bsdf.inputs["Roughness"].default_value = 1.0
-    bsdf.inputs["Alpha"].default_value = 0.82
     tr = N.new("ShaderNodeBsdfTranslucent"); tr.inputs["Color"].default_value = (0.95, 0.95, 1.0, 1)
     mx = N.new("ShaderNodeMixShader"); mx.inputs[0].default_value = 0.35
     L.new(bsdf.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2])
     g = N.new("ShaderNodeGroup"); g.node_tree = FOG; L.new(mx.outputs[0], g.inputs[0])
-    o = N.new("ShaderNodeOutputMaterial"); L.new(g.outputs[0], o.inputs["Surface"])
+    # the sky clears as night falls, so stars and the aurora are not hidden behind clouds
+    op = N.new("ShaderNodeValue"); op.name = "Opacity"; op.outputs[0].default_value = 0.82
+    tp = N.new("ShaderNodeBsdfTransparent"); cm = N.new("ShaderNodeMixShader")
+    L.new(op.outputs[0], cm.inputs[0]); L.new(tp.outputs[0], cm.inputs[1]); L.new(g.outputs[0], cm.inputs[2])
+    o = N.new("ShaderNodeOutputMaterial"); L.new(cm.outputs[0], o.inputs["Surface"])
+    channel(m.node_tree, 'nodes["Opacity"].outputs[0].default_value', 0, 0.82 * (1 - sstep(10.0, 13.0, TIMES)))
     ob.data.materials.append(m)
     ob.visible_shadow = False
     ob.visible_diffuse = False
@@ -815,9 +928,11 @@ log("player keyed")
 # camera: locked side-on, follows him
 # =============================================================================
 FX = SC.collection
-RIG = empty("CamRig", coll=FX)
-channel(RIG, "location", 0, [TRACK.x_at(t) for t in TIMES])
-RIG.location.y = 0.5
+CAM_PATH = [T.camera(t, TRACK) for t in TIMES]
+CAM_POS = np.array([c[0] for c in CAM_PATH])
+CAM_ROT = np.radians(np.array([c[1] for c in CAM_PATH]))
+RIG = empty("CamRig", coll=FX)                          # carries the camera position (snowfall follows it)
+channels(RIG, "location", CAM_POS)
 cam_data = bpy.data.cameras.new("Camera")
 cam_data.lens = T.LENS
 cam_data.sensor_width = 36
@@ -827,14 +942,16 @@ cam_data.dof.use_dof = True
 cam_data.dof.focus_distance = T.CAM_DIST
 cam_data.dof.aperture_fstop = 5.6
 cam_data.dof.aperture_blades = 7
+channel(cam_data, "lens", 0, [c[2] for c in CAM_PATH])
+# focus on his head, wherever the camera is
+head = np.stack([np.array([TRACK.x_at(t) for t in TIMES]), np.full(NF, 0.5), np.full(NF, 1.62)], -1)
+channel(cam_data, "dof.focus_distance", 0, np.linalg.norm(head - CAM_POS, axis=1))
 CAM = bpy.data.objects.new("Camera", cam_data)
 FX.objects.link(CAM)
 CAM.parent = RIG
-CAM.location = (T.CAM_LEAD, -T.CAM_DIST, T.CAM_HEIGHT)
-CAM.rotation_euler = (math.radians(90.0 - T.CAM_TILT), 0, 0)
+# XYZ euler = Rz(yaw) Ry(roll about the view axis, which points along +Y) Rx(90 deg + pitch)
+channels(CAM, "rotation_euler", np.stack([np.radians(90.0) + CAM_ROT[:, 0], -CAM_ROT[:, 2], CAM_ROT[:, 1]], -1))
 SC.camera = CAM
-CAM_POS = np.stack([np.array([TRACK.x_at(t) for t in TIMES]) + T.CAM_LEAD,
-                    np.full(NF, 0.5 - T.CAM_DIST), np.full(NF, T.CAM_HEIGHT)], -1)
 
 # =============================================================================
 # sun, moon, sky, fog, exposure
@@ -884,22 +1001,26 @@ MOON = bpy.data.objects.new("Moon", moon_data)
 FX.objects.link(MOON)
 MOON.rotation_mode = "QUATERNION"
 channels(MOON, "rotation_quaternion", quats_facing(MOON_D))
-MOON_POWER = 6.0 * sstep(-1.0, 5.0, MOON_EL) * sstep(10.5, 13.0, TIMES)
+MOON_POWER = 3.5 * sstep(-1.0, 5.0, MOON_EL) * sstep(10.5, 13.0, TIMES)
 channel(moon_data, "energy", 0, MOON_POWER)
 
-# cool fill from behind the camera: moonlight bouncing off the snow at night
-fill_data = bpy.data.lights.new("SnowBounce", "AREA")
-fill_data.shape = "RECTANGLE"
-fill_data.size, fill_data.size_y = 6.0, 3.0
+# cool fill from beside the camera: moonlight bouncing off the snow onto him at night.
+# A soft spot aimed at his chest, so his face reads but the snow at our feet stays dark.
+fill_data = bpy.data.lights.new("SnowBounce", "SPOT")
+fill_data.shadow_soft_size = 0.8
+fill_data.spot_size = math.radians(34)
+fill_data.spot_blend = 0.9
 fill_data.color = (0.62, 0.74, 1.0)
 FILL = bpy.data.objects.new("SnowBounce", fill_data)
 FX.objects.link(FILL)
-FILL.parent = RIG
-FILL.location = (0.0, -5.0, 0.6)
-FILL.rotation_euler = (math.radians(95), 0, 0)
+chest = np.stack([np.array([TRACK.x_at(t) for t in TIMES]), np.full(NF, 0.5), np.full(NF, 1.25)], -1)
+fill_pos = CAM_POS + np.array([-0.9, -1.2, 0.9])
+channels(FILL, "location", fill_pos)
+FILL.rotation_mode = "QUATERNION"
+channels(FILL, "rotation_quaternion", quats_facing(fill_pos - chest))
 FILL.visible_camera = False
 FILL.visible_glossy = False
-channel(fill_data, "energy", 0, 60.0 * sstep(12.0, 14.5, TIMES))
+channel(fill_data, "energy", 0, 300.0 * sstep(11.5, 14.5, TIMES))
 
 
 def sky_sprite(name, tex, core_deg, dist, dirs, power):
@@ -1083,7 +1204,7 @@ def snow_tree():
     N, L = ng.nodes, ng.links
     gi, go = N.new("NodeGroupInput"), N.new("NodeGroupOutput")
     size = Vector((90.0, 64.0, 28.0))
-    pts = N.new("GeometryNodePoints"); pts.inputs["Count"].default_value = 14000
+    pts = N.new("GeometryNodePoints"); pts.inputs["Count"].default_value = 10000
     rp = N.new("FunctionNodeRandomValue"); rp.data_type = "FLOAT_VECTOR"
     rp.inputs[0].default_value = (0, 0, 0); rp.inputs[1].default_value = size
     rp.inputs["Seed"].default_value = 3
@@ -1114,7 +1235,7 @@ def snow_tree():
     pos = N.new("GeometryNodeInputPosition")
     oi = N.new("GeometryNodeObjectInfo"); oi.inputs["Object"].default_value = RIG
     boxmin = N.new("ShaderNodeVectorMath"); boxmin.operation = "ADD"
-    L.new(oi.outputs["Location"], boxmin.inputs[0]); boxmin.inputs[1].default_value = (-45.0, 3.5 - T.CAM_DIST - 0.5 + 0.5, -3.0)
+    L.new(oi.outputs["Location"], boxmin.inputs[0]); boxmin.inputs[1].default_value = (-45.0, 2.5, -4.0)
     world_p = N.new("ShaderNodeVectorMath"); world_p.operation = "ADD"
     L.new(pos.outputs[0], world_p.inputs[0]); L.new(comb.outputs[0], world_p.inputs[1])
     rel = N.new("ShaderNodeVectorMath"); rel.operation = "SUBTRACT"
@@ -1230,7 +1351,7 @@ emit(pool("Kick", 90, MATS["snow"]), kick)
 breath_mat, N, L = new_mat("Breath")
 bb = N.new("ShaderNodeBsdfPrincipled")
 bb.inputs["Base Color"].default_value = (0.92, 0.95, 1.0, 1)
-bb.inputs["Alpha"].default_value = 0.42
+bb.inputs["Alpha"].default_value = 0.3
 bb.inputs["Roughness"].default_value = 1.0
 bb.inputs["Emission Color"].default_value = (0.8, 0.88, 1.0, 1)
 bb.inputs["Emission Strength"].default_value = 0.05
@@ -1238,11 +1359,11 @@ bo = N.new("ShaderNodeOutputMaterial"); L.new(bb.outputs[0], bo.inputs["Surface"
 mouth = (X_END, 0.5 - 4.6 * PX, (12 + 12 + 2.2) * PX)
 puffs = []
 for tb in T.T_BREATH:
-    for k in range(9):
-        puffs.append((tb + k * 0.022, part_rng.uniform(0.9, 1.3), mouth,
-                      (part_rng.uniform(-0.12, 0.12), -part_rng.uniform(0.35, 0.6), part_rng.uniform(0.06, 0.2)),
-                      part_rng.uniform(0.035, 0.06), [part_rng.uniform(-2, 2) for _ in range(3)], 0.0, 1.6))
-emit(pool("Breath", 18, breath_mat), puffs)
+    for k in range(16):
+        puffs.append((tb + k * 0.025, part_rng.uniform(0.7, 1.05), mouth,
+                      (part_rng.uniform(-0.16, 0.16), -part_rng.uniform(0.45, 0.8), part_rng.uniform(0.12, 0.3)),
+                      part_rng.uniform(0.022, 0.038), [part_rng.uniform(-2, 2) for _ in range(3)], 0.0, 1.3))
+emit(pool("Breath", 32, breath_mat), puffs)
 log("particles keyed:", len(kick), "kicks,", len(puffs), "breath")
 
 # =============================================================================
@@ -1260,11 +1381,12 @@ r.film_transparent = False
 r.filter_size = 1.2
 c = SC.cycles
 c.device = "CPU"
-c.samples = 64
+c.samples = 32                     # set per job by render.py --samples; the denoiser carries the rest
 c.use_adaptive_sampling = True
 c.adaptive_threshold = 0.02
 c.use_denoising = True
 c.denoiser = "OPENIMAGEDENOISE"
+c.denoising_prefilter = "ACCURATE"
 c.max_bounces = 8
 c.diffuse_bounces = 3
 c.glossy_bounces = 3

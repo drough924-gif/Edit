@@ -5,6 +5,8 @@
 Options:
     --frames 1,300,600     specific frames (default: the whole range, skipping existing files)
     --range 1-1020         a frame range (resumable: frames already on disk are skipped)
+    --step 2               with --range: every 2nd frame (odd frames first = a complete 30 fps cut)
+    --limit 90             stop after rendering this many frames (keeps one job under a time budget)
     --scale 50             resolution percentage (default 100 = 1920x1080)
     --samples 64           max samples (adaptive)
     --out DIR              output folder (default out/frames)
@@ -38,20 +40,25 @@ if "frames" in opt:
     frames = [int(f) for f in opt["frames"].split(",")]
 elif "range" in opt:
     a, b = opt["range"].split("-")
-    frames = list(range(int(a), int(b) + 1))
+    frames = list(range(int(a), int(b) + 1, int(opt.get("step", 1))))
 else:
     frames = list(range(sc.frame_start, sc.frame_end + 1))
 
 t_all = time.time()
 done = 0
+limit = int(opt.get("limit", 10 ** 9))
 for f in frames:
     path = os.path.join(out, f"f_{f:04d}.png")
     if os.path.exists(path) and "frames" not in opt:
         continue
+    if done >= limit:
+        break
     t = time.time()
     sc.frame_set(f)
-    sc.render.filepath = path
+    tmp = path[:-4] + ".part.png"           # write under a temporary name, so a killed job never
+    sc.render.filepath = tmp                 # leaves a half-written frame that looks finished
     bpy.ops.render.render(write_still=True)
+    os.replace(tmp, path)
     done += 1
     el = time.time() - t
     print(f"[render] frame {f} {el:.1f}s  ({done}/{len(frames)}, total {time.time() - t_all:.0f}s)", flush=True)

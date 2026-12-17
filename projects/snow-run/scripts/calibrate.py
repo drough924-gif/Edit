@@ -31,8 +31,10 @@ cam = sc.camera
 t0 = time.time()
 
 # target brightness (log-average, linear) for each part of the day
-KEY_T = [0.0, 6.0, 9.5, 11.2, 12.6, 14.0, 17.0]
-KEY_V = [0.30, 0.29, 0.25, 0.19, 0.145, 0.11, 0.105]
+# night is meant to look like night: darker and bluer, lit by the moon, never pumped back to day
+KEY_T = [0.0, 6.0, 9.5, 11.2, 12.6, 14.0, 18.0]
+KEY_V = [0.30, 0.29, 0.24, 0.15, 0.085, 0.062, 0.058]
+EV_MAX = 5.0        # more gain than this only lifts noise
 STEP = 0.25
 times = np.arange(0.0, T.DURATION + 1e-6, STEP)
 frames = [int(round(t * T.FPS)) + 1 for t in times]
@@ -68,13 +70,19 @@ def render_linear(name):
 meshes = [o for o in sc.objects if o.type == "MESH" and not o.hide_render]
 for o in meshes:
     o.hide_render = True
+from bpy_extras import anim_utils  # noqa: E402
+_ad = cam.animation_data
+rot_curves = [fc for fc in anim_utils.action_get_channelbag_for_slot(_ad.action, _ad.action_slot).fcurves
+              if fc.data_path == "rotation_euler"] if _ad and _ad.action else []
+for fc in rot_curves:                                          # the camera is keyed: hold it level here
+    fc.mute = True
 cam.rotation_euler = (math.radians(90.0), 0.0, 0.0)          # level, so rows map to elevation
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 160, 90, 100
 sc.cycles.samples = 4
-half_v = math.atan(10.125 / cam.data.lens)
 fog = []
 for t, f in zip(times, frames):
     sc.frame_set(f)
+    half_v = math.atan(10.125 / cam.data.lens)                 # the lens is keyed (the end zooms in)
     px = render_linear("sky")
     h = px.shape[0]
     el = np.degrees(np.arctan(((np.arange(h) + 0.5) - h / 2) / (h / 2) * math.tan(half_v)))
@@ -83,6 +91,8 @@ for t, f in zip(times, frames):
 fog = np.array(fog)
 for o in meshes:
     o.hide_render = False
+for fc in rot_curves:
+    fc.mute = False
 cam.rotation_euler = saved["rot"]
 print(f"[calib] sky sampled in {time.time() - t0:.0f}s", flush=True)
 
@@ -135,6 +145,7 @@ k = np.exp(-0.5 * (np.arange(-6, 7) / sig) ** 2)
 k /= k.sum()
 pad = np.pad(ev, 6, mode="edge")
 ev_s = np.convolve(pad, k, mode="valid")
+ev_s = np.minimum(ev_s, EV_MAX)
 ev_frames = np.interp(all_t, times, ev_s)
 rekey(sc, "view_settings.exposure", 0, ev_frames)
 
