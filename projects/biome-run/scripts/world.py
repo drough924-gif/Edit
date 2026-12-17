@@ -1108,7 +1108,7 @@ def place_trees():
             for x, y in cells_of(b, 7, 230, 4.6, 1.8):
                 xi, yi = x - XMIN, y - YMIN
                 if dry(x, y) and H[xi, yi] < 30:
-                    if rnd.random() < 0.06 and y > 9:
+                    if rnd.random() < 0.06 and y > 16:
                         boulder(x, y, height_at(x, y))
                     else:
                         spruce(x, y, height_at(x, y), rnd.randint(7, 13), 3 if rnd.random() < 0.5 else 2,
@@ -1345,12 +1345,14 @@ def place_plants():
                     PLANTS.append((x, y, z, ["allium", "azure_bluet", "cornflower", "dandelion", "oxeye_daisy", "poppy"][k], None))
     # lily pads on the swamp water
     for b in (BI_OF["swamp"], BI_OF["mangrove"]):
-        for x, y in [(x, y) for x in range(int(BORDERS[b]) - 5, int(BORDERS[b + 1]) + 8) for y in range(2, 50)]:
+        for x, y in [(x, y) for x in range(int(BORDERS[b]) - 5, int(BORDERS[b + 1]) + 8) for y in [*range(-9, -2), *range(2, 50)]]:
             xi, yi = x - XMIN, y - YMIN
             if in_grid(x, y) and WATER[xi, yi] and VIS[xi, yi] and BI[xi, yi] == b and rnd.random() < 0.12:
                 PLANTS.append((x, y, 0, "lily_pad", None))
-    tall = {"sunflower", "tall_grass", "large_fern", "bamboo", "cactus", "sweet_berry_bush_stage3"}
-    PLANTS[n0:] = [p for p in PLANTS[n0:] if not (p[1] < 0 and p[3] in tall)]   # nothing tall in front of him
+    # between the lens and his feet only flat covers: anything standing there is a big defocused
+    # blob in the near field (or hides his legs)
+    flat = {"lily_pad", "pink_petals", "leaf_litter", "pale_moss_carpet"}
+    PLANTS[n0:] = [p for p in PLANTS[n0:] if not (p[1] < 0 and p[3] not in flat)]
     log(f"plants: {len(PLANTS) - n0}")
 
 

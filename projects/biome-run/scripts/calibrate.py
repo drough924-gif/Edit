@@ -33,10 +33,23 @@ t0 = time.time()
 # target brightness (log-average, linear) for each part of the day
 # night is meant to look like night: darker and bluer, lit by the moon, never pumped back to day
 # (the forests sit a little darker than the open land, so the canopy still reads as shade)
-KEY_T = [0.0, 4.0, 8.0, 17.0, 22.0, 27.0, 32.0, 36.0, 42.0, 46.5, 48.8, 50.8, 53.0, 55.5, 60.0]
-KEY_V = [0.26, 0.29, 0.30, 0.26, 0.28, 0.25, 0.30, 0.31, 0.29, 0.26, 0.18, 0.115, 0.08, 0.063, 0.058]
-EV_MAX = 5.0        # more gain than this only lifts noise
+KEY_T = [0.0, 4.0, 7.0, 9.5, 12.5, 15.5, 18.5, 21.5, 24.0, 26.5, 29.0, 31.5, 34.0, 37.0, 40.0, 43.0,
+         46.0, 48.8, 50.8, 53.0, 55.5, 60.0]
+KEY_V = [0.26, 0.29, 0.30, 0.24, 0.22, 0.24, 0.14, 0.17, 0.22, 0.23, 0.24, 0.25, 0.30, 0.31, 0.29, 0.27,
+         0.20, 0.17, 0.115, 0.08, 0.063, 0.058]
+# under a canopy the haze is shaded too: the fog (sampled from the open sky) is dimmed there,
+# or the distance turns milky white once the exposure lifts the shade
+FOG_SCALE = [(0.0, 1.0), (8.0, 1.0), (9.5, 0.8), (12.5, 0.72), (15.5, 0.82), (17.5, 0.6), (19.0, 0.5),
+             (21.5, 0.6), (23.0, 0.85), (27.0, 0.9), (29.0, 0.82), (31.5, 0.85), (33.0, 1.0), (44.0, 1.0),
+             (45.5, 0.8), (47.3, 0.9), (49.0, 1.0), (60.0, 1.0)]
+EV_MAX = 8.0        # the blue hour after sunset needs ~7.5 stops: it is lit by the sky alone
 STEP = 0.5
+# --reuse: take the probes from out/calibration.json and only re-key (no renders)
+# --reuse --window 46,60: probe again only between those times, reuse the rest
+REUSE = "--reuse" in sys.argv
+WINDOW = None
+if "--window" in sys.argv:
+    WINDOW = tuple(float(v) for v in sys.argv[sys.argv.index("--window") + 1].split(","))
 times = np.arange(0.0, T.DURATION + 1e-6, STEP)
 frames = [int(round(t * T.FPS)) + 1 for t in times]
 
@@ -67,7 +80,17 @@ def render_linear(name):
     return px
 
 
+if REUSE:
+    with open(os.path.join(ROOT, "out", "calibration.json")) as fh:
+        _old = json.load(fh)
+    assert [round(r["t"], 3) for r in _old] == [round(float(t), 3) for t in times], "probe times changed: run without --reuse"
+    print("[calib] reusing the probes in out/calibration.json", flush=True)
+
 # ---------------------------------------------------------------- 1) horizon sky colour
+def probe_this(t):
+    return not REUSE or (WINDOW is not None and WINDOW[0] <= t <= WINDOW[1])
+
+
 meshes = [o for o in sc.objects if o.type == "MESH" and not o.hide_render]
 for o in meshes:
     o.hide_render = True
@@ -80,15 +103,17 @@ for fc in rot_curves:                                          # the camera is k
 cam.rotation_euler = (math.radians(90.0), 0.0, 0.0)          # level, so rows map to elevation
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 160, 90, 100
 sc.cycles.samples = 4
-fog = []
-for t, f in zip(times, frames):
+fog = [r["fog"] for r in _old] if REUSE else [None] * len(times)
+for i, (t, f) in enumerate(zip(times, frames)):
+    if not probe_this(t):
+        continue
     sc.frame_set(f)
     half_v = math.atan(10.125 / cam.data.lens)                 # the lens is keyed (the end zooms in)
     px = render_linear("sky")
     h = px.shape[0]
     el = np.degrees(np.arctan(((np.arange(h) + 0.5) - h / 2) / (h / 2) * math.tan(half_v)))
     rows = (el > 1.0) & (el < 5.0)                             # image rows run bottom-up
-    fog.append(px[rows].reshape(-1, 3).mean(0))
+    fog[i] = px[rows].reshape(-1, 3).mean(0)
 fog = np.array(fog)
 for o in meshes:
     o.hide_render = False
@@ -99,7 +124,8 @@ print(f"[calib] sky sampled in {time.time() - t0:.0f}s", flush=True)
 
 fog_group = bpy.data.node_groups["AerialFog"]
 all_t = np.arange(T.FRAMES + 1) / T.FPS
-fog_frames = np.stack([np.interp(all_t, times, fog[:, k]) for k in range(3)], -1) * 0.92
+fog_frames = np.stack([np.interp(all_t, times, fog[:, k]) for k in range(3)], -1) * 0.92 \
+    * np.interp(all_t, *zip(*FOG_SCALE))[:, None]
 
 
 def rekey(idb, path, index, vals):
@@ -129,12 +155,14 @@ sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage 
 sc.cycles.samples = 12
 yy, xx = np.mgrid[0:108, 0:192]
 wgt = np.exp(-(((xx + 0.5) / 192 - 0.45) ** 2 + ((yy + 0.5) / 108 - 0.5) ** 2) / (2 * 0.3 ** 2))
-lum_avg = []
-for t, f in zip(times, frames):
+lum_avg = [r["lum"] for r in _old] if REUSE else [None] * len(times)
+for i, (t, f) in enumerate(zip(times, frames)):
+    if not probe_this(t):
+        continue
     sc.frame_set(f)
     px = render_linear("probe")
     lum = np.clip(px @ np.array([0.2126, 0.7152, 0.0722]), 1e-4, 6.0)
-    lum_avg.append(float(np.exp((np.log(lum) * wgt).sum() / wgt.sum())))
+    lum_avg[i] = float(np.exp((np.log(lum) * wgt).sum() / wgt.sum()))
 lum_avg = np.array(lum_avg)
 print(f"[calib] probes done in {time.time() - t0:.0f}s", flush=True)
 
@@ -164,6 +192,34 @@ if fill is not None:
     print("[calib] fill energy (W) at t=0,10,30,45,50,55,60:",
           [round(float(fill_energy[int(t * T.FPS)]), 1) for t in (0, 10, 30, 45, 50, 55, 60)], flush=True)
 
+# things the eye should see at a set brightness whatever the exposure: keyed as display value
+# times 2^-EV (the bloom threshold too, so only what looks brighter than white blooms)
+def sstep(a, b, x):
+    u = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)
+    return u * u * (3 - 2 * u)
+
+
+gain_down = 2.0 ** -ev_frames
+moon_mat = bpy.data.materials.get("MoonSpriteMat")
+if moon_mat is not None:
+    rekey(moon_mat.node_tree, 'nodes["Power"].outputs[0].default_value', 0,
+          15.0 * sstep(47.5, 51.5, all_t) * gain_down)
+wt = sc.world.node_tree
+rekey(wt, 'nodes["Stars"].outputs[0].default_value', 0, 2.2 * sstep(51.0, 55.5, all_t) * gain_down)
+rekey(wt, 'nodes["Aurora"].outputs[0].default_value', 0, 0.36 * sstep(52.5, 57.0, all_t) * gain_down)
+comp = sc.compositing_node_group
+glare = comp.nodes.get("Glare") if comp is not None else None
+if glare is not None and "Threshold" in glare.inputs:
+    if comp.animation_data is None:
+        comp.animation_data_create()
+    if comp.animation_data.action is None:
+        comp.animation_data.action = bpy.data.actions.new("Grade_act")
+    if comp.animation_data.action_slot is None:
+        comp.animation_data.action_slot = comp.animation_data.action.slots.new(id_type=comp.id_type, name=comp.name)
+    k_thr = list(glare.inputs).index(glare.inputs["Threshold"])
+    rekey(comp, f'nodes["Glare"].inputs[{k_thr}].default_value', 0, 2.5 * gain_down)
+print("[calib] moon, stars, aurora and bloom keyed to the exposure", flush=True)
+
 # restore render settings
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = saved["res"]
 sc.cycles.samples = saved["samples"]
@@ -178,7 +234,7 @@ sc.render.filepath = saved["path"]
 sc.frame_set(1)
 bpy.ops.wm.save_mainfile(compress=True)
 
-report = [dict(t=float(t), lum=float(l), ev=float(e), fog=[round(float(c), 4) for c in fc])
+report = [dict(t=float(t), lum=float(l), ev=float(e), fog=[round(float(c), 7) for c in fc])
           for t, l, e, fc in zip(times, lum_avg, ev_s, fog)]
 with open(os.path.join(ROOT, "out", "calibration.json"), "w") as fh:
     json.dump(report, fh, indent=1)

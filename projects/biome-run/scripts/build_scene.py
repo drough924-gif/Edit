@@ -216,11 +216,13 @@ def block_mat(name, spec):
     b.inputs["Roughness"].default_value = ROUGH.get(base, 0.88)
     b.inputs["Specular IOR Level"].default_value = 0.3
     if kind == "ice":
-        b.inputs["Roughness"].default_value = {"blue_ice": 0.06, "packed_ice": 0.2}.get(tex, 0.12)
+        b.inputs["Roughness"].default_value = {"blue_ice": 0.3, "packed_ice": 0.38}.get(tex, 0.12)
         b.inputs["Specular IOR Level"].default_value = 0.55
         b.inputs["IOR"].default_value = 1.31
-        b.inputs["Coat Weight"].default_value = 0.25
-        b.inputs["Coat Roughness"].default_value = 0.05
+        b.inputs["Coat Weight"].default_value = 0.1
+        b.inputs["Coat Roughness"].default_value = 0.25    # a mirror coat turned every edge the low moon grazes into a white bar
+        dim = N.new("ShaderNodeVectorMath"); dim.operation = "SCALE"; dim.inputs["Scale"].default_value = 0.75
+        L.new(col, dim.inputs[0]); L.new(dim.outputs[0], b.inputs["Base Color"])
     sh = b.outputs[0]
     if kind in ("leaves", "plant"):
         L.new(alpha, b.inputs["Alpha"])
@@ -590,7 +592,9 @@ MOON = bpy.data.objects.new("Moon", moon_data)
 FX.objects.link(MOON)
 MOON.rotation_mode = "QUATERNION"
 channels(MOON, "rotation_quaternion", quats_facing(MOON_D))
-MOON_POWER = 3.5 * sstep(-1.0, 5.0, MOON_EL) * sstep(48.0, 52.0, TIMES)
+# the moon only takes over once the blue hour is gone: at dusk the exposure is ~6 stops up and a
+# low moon would turn every face it grazes into a white bar
+MOON_POWER = 3.5 * sstep(-1.0, 5.0, MOON_EL) * sstep(52.0, 55.0, TIMES)
 channel(moon_data, "energy", 0, MOON_POWER)
 
 # cool fill from beside the camera: moonlight bouncing off the snow onto him at night.

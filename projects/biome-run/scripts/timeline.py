@@ -303,8 +303,8 @@ FILL_OFFSET = (-0.9, -1.2, 0.9)       # from the camera (m)
 CHEST_Z = 1.25
 # its on-screen strength (irradiance on him times 2^exposure): a lift against the sunrise,
 # gentle by day, a clear key on his face at night, where the moon is behind him
-FILL_SCREEN = [(0.0, 1.0), (4.5, 0.8), (8.0, 0.7), (14.0, 0.6), (47.0, 0.6), (49.5, 0.8), (52.0, 1.0),
-               (54.0, 1.15), (55.4, 1.4), (56.6, 2.2), (60.0, 2.25)]
+FILL_SCREEN = [(0.0, 1.0), (4.5, 0.8), (8.0, 0.7), (14.0, 0.6), (43.5, 0.6), (45.5, 0.42), (47.5, 0.5),
+               (49.5, 0.8), (52.0, 1.0), (54.0, 1.15), (55.4, 1.4), (56.6, 2.2), (60.0, 2.25)]
 
 
 def fill_pos(t, track):
