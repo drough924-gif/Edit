@@ -1013,13 +1013,19 @@ fill_data.spot_blend = 0.9
 fill_data.color = (0.62, 0.74, 1.0)
 FILL = bpy.data.objects.new("SnowBounce", fill_data)
 FX.objects.link(FILL)
-chest = np.stack([np.array([TRACK.x_at(t) for t in TIMES]), np.full(NF, 0.5), np.full(NF, 1.25)], -1)
-fill_pos = CAM_POS + np.array([-0.9, -1.2, 0.9])
+chest = np.array([T.chest(t, TRACK) for t in TIMES])
+fill_pos = np.array([T.fill_pos(t, TRACK) for t in TIMES])
 channels(FILL, "location", fill_pos)
 FILL.rotation_mode = "QUATERNION"
 channels(FILL, "rotation_quaternion", quats_facing(fill_pos - chest))
 FILL.visible_camera = False
 FILL.visible_glossy = False
+FILL.light_linking.receiver_collection = CHAR      # it lights him only: no bright pool on the snow
+# colour of the light the snow throws back: white by day, amber at sunset, blue under the moon
+fill_col = np.stack([np.interp(TIMES, [0, 9.5, 10.8, 12.2, 13.6, 18], c) for c in (
+    [1.0, 1.0, 1.0, 1.0, 0.62, 0.62], [0.95, 0.95, 0.80, 0.80, 0.74, 0.74], [0.88, 0.88, 0.64, 0.64, 1.0, 1.0])], -1)
+channels(fill_data, "color", fill_col)
+# energy: a placeholder here; calibrate.py keys it against the exposure (see T.FILL_SCREEN)
 channel(fill_data, "energy", 0, 300.0 * sstep(11.5, 14.5, TIMES))
 
 

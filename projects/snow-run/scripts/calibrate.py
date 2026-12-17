@@ -149,6 +149,18 @@ ev_s = np.minimum(ev_s, EV_MAX)
 ev_frames = np.interp(all_t, times, ev_s)
 rekey(sc, "view_settings.exposure", 0, ev_frames)
 
+# fill light: energy = wanted on-screen irradiance * 4 pi d^2 / 2^exposure, so it stays a gentle
+# lift by day and in the dark grove (where the exposure is high) and a clear key at night
+fill = bpy.data.objects.get("SnowBounce")
+if fill is not None:
+    TR = T.Track()
+    d2 = np.array([sum((a - b) ** 2 for a, b in zip(T.fill_pos(t, TR), T.chest(t, TR))) for t in all_t])
+    screen = np.interp(all_t, *zip(*T.FILL_SCREEN))
+    fill_energy = screen * 4 * math.pi * d2 / 2 ** ev_frames
+    rekey(fill.data, "energy", 0, fill_energy)
+    print("[calib] fill energy (W) at t=0,9,11,12,13,15,18:",
+          [round(float(fill_energy[int(t * T.FPS)]), 1) for t in (0, 9, 11, 12, 13, 15, 18)], flush=True)
+
 # restore render settings
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = saved["res"]
 sc.cycles.samples = saved["samples"]

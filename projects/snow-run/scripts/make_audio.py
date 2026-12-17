@@ -286,24 +286,39 @@ for tf in (T.T_BODY_TURN[0] + 0.22, T.T_BODY_TURN[0] + 0.58):
 print(f"[audio] {len(falls)} footsteps")
 
 # =============================================================================
-# the skid: dense crunch grains over a band of hiss, falling with his speed
+# the brake: every braking step digs in and scrapes forward through the snow (a short burst of
+# crunch grains over hiss, longer while he is still fast), over a low bed of spray
 # =============================================================================
-skid_env = np.array([ss(11.9, 12.15, t) * (T.speed(t) / 10.5) ** 0.6 for t in TT[::480]])
-skid_env = np.interp(TT, TT[::480], skid_env)[:, None]
+brake_steps = [tf for tf, leg in TRACK.footfalls() if 11.95 <= tf <= T.T_STOP and T.speed(tf) > 0.25]
+scrape = np.zeros(len(TT), np.float32)
+for tf in brake_steps:
+    v = T.speed(tf) / 10.5
+    dur = 0.12 + 0.2 * v
+    u = TT - tf
+    on = (u >= 0) & (u < dur + 0.25)
+    e = (1 - np.exp(-np.maximum(u, 0) / 0.012)) * np.exp(-np.maximum(u - 0.35 * dur, 0) / (0.3 * dur))
+    scrape = np.maximum(scrape, np.where(on, e, 0).astype(np.float32) * v ** 0.5)
+bed = np.array([ss(11.9, 12.15, t) * (1 - ss(12.9, 13.5, t)) * (T.speed(t) / 10.5) for t in TT[::480]])
+bed = np.interp(TT, TT[::480], bed).astype(np.float32)
+skid_env = np.maximum(scrape, 0.3 * bed)[:, None]
 hiss = fft_band(rng.standard_normal((N + TAIL, 2)).astype(np.float32), lo=300, hi=5200, tilt=-2.0)
 grit = fft_band(rng.standard_normal((N + TAIL, 1)).astype(np.float32), hi=28)
 grit = 0.55 + 0.45 * np.clip(grit / (grit.std() * 2.5), -1, 1)
-fx += hiss * skid_env * grit * db(-30)
-t = 11.97
-while t < 13.62:
-    g = float(np.interp(t, TT, skid_env[:, 0]))
-    s = STEP_SNOW[rng.integers(len(STEP_SNOW))]
-    a = rng.integers(0, len(s) // 3)
-    grain = s[a:a + int(0.07 * SR)].copy()
-    grain *= np.hanning(len(grain))[:, None]
-    place(fx, grain, t, gain=-14 + 20 * math.log10(max(g, 1e-3)) + rng.uniform(-3, 2), pan=-0.1 + rng.uniform(-0.1, 0.1),
-          rate=2 ** (rng.uniform(-3, 1) / 12), align="start")
-    t += rng.uniform(0.018, 0.045)
+fx += hiss * skid_env * grit * db(-28)
+for tf in brake_steps:
+    v = T.speed(tf) / 10.5
+    dur = 0.12 + 0.2 * v
+    t = tf
+    while t < tf + dur:
+        g = float(np.interp(t, TT, skid_env[:, 0]))
+        s_ = STEP_SNOW[rng.integers(len(STEP_SNOW))]
+        a0 = rng.integers(0, len(s_) // 3)
+        grain = s_[a0:a0 + int(0.06 * SR)].copy()
+        grain *= np.hanning(len(grain))[:, None]
+        place(fx, grain, t, gain=-16.5 + 20 * math.log10(max(g, 1e-3)) + rng.uniform(-3, 2),
+              pan=-0.1 + rng.uniform(-0.1, 0.1), rate=2 ** (rng.uniform(-3, 1) / 12), align="start")
+        t += rng.uniform(0.014, 0.03)
+print(f"[audio] {len(brake_steps)} braking steps scrape at " + ", ".join(f"{t:.2f}" for t in brake_steps))
 
 # =============================================================================
 # air: wind over open land, wind in the grove, and the rush of speed

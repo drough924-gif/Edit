@@ -202,6 +202,24 @@ def camera(t, track):
 
 
 # --- shared layout facts (build_scene.py places them, make_audio.py hears them) -----
+# --- fill light: a soft spot beside the camera, aimed at his chest (it lights him only) -----
+FILL_OFFSET = (-0.9, -1.2, 0.9)       # from the camera (m)
+CHEST_Z = 1.25
+# its on-screen strength (irradiance on him times 2^exposure): a gentle lift in daylight and in
+# the grove, a clear key on his face at night, where the moon is behind him
+FILL_SCREEN = [(0.0, 0.6), (9.5, 0.6), (10.6, 0.8), (12.0, 0.8), (13.0, 1.05), (14.0, 1.15),
+               (15.0, 1.5), (16.2, 2.2), (18.0, 2.25)]
+
+
+def fill_pos(t, track):
+    c = camera(t, track)[0]
+    return tuple(c[k] + FILL_OFFSET[k] for k in range(3))
+
+
+def chest(t, track):
+    return (track.x_at(t), 0.5, CHEST_Z)
+
+
 def biome_borders(track):
     """x of the plains/ice, ice/slopes and slopes/grove borders (they cross frame centre at the cue)."""
     return tuple(track.x_at(t) + CAM_LEAD for t in (T_ICE, T_SLOPE, T_GROVE))
