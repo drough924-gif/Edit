@@ -1,0 +1,8 @@
+# Mojang's textures: fetched by scripts/fetch_mc_assets.py, never committed
+assets/mc/
+# the soundtrack's source sounds: made by scripts/make_sfx.sh (earshot), not committed
+assets/sfx/
+# render output (frames are huge; the final MP4 is copied to deliverables/)
+out/
+*.blend1
+__pycache__/

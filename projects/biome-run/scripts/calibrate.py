@@ -1,0 +1,187 @@
+"""Measure the built scene and key two things from what it actually looks like:
+
+1. Fog colour: the real sky colour just above the horizon at every moment, so distant
+   mountains fade into the sky instead of into a guessed colour.
+2. Exposure (eye adaptation): small probe renders measure the centre-weighted log-average
+   brightness, and exposure is keyed so day, sunset, dusk and night each land on a chosen
+   brightness - a little darker as night falls, but never murky.
+
+    blender -b out/biome_run.blend --python scripts/calibrate.py
+
+Saves the .blend in place and writes out/calibration.json.
+"""
+import json
+import math
+import os
+import sys
+import time
+
+import bpy
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import timeline as T  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
+TMP = os.path.join(ROOT, "out", "calib")
+os.makedirs(TMP, exist_ok=True)
+sc = bpy.context.scene
+cam = sc.camera
+t0 = time.time()
+
+# target brightness (log-average, linear) for each part of the day
+# night is meant to look like night: darker and bluer, lit by the moon, never pumped back to day
+# (the forests sit a little darker than the open land, so the canopy still reads as shade)
+KEY_T = [0.0, 4.0, 8.0, 17.0, 22.0, 27.0, 32.0, 36.0, 42.0, 46.5, 48.8, 50.8, 53.0, 55.5, 60.0]
+KEY_V = [0.26, 0.29, 0.30, 0.26, 0.28, 0.25, 0.30, 0.31, 0.29, 0.26, 0.18, 0.115, 0.08, 0.063, 0.058]
+EV_MAX = 5.0        # more gain than this only lifts noise
+STEP = 0.5
+times = np.arange(0.0, T.DURATION + 1e-6, STEP)
+frames = [int(round(t * T.FPS)) + 1 for t in times]
+
+saved = dict(res=(sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage),
+             samples=sc.cycles.samples, mblur=sc.render.use_motion_blur, dof=cam.data.dof.use_dof,
+             comp=sc.render.use_compositing, denoise=sc.cycles.use_denoising,
+             fmt=(sc.render.image_settings.file_format, sc.render.image_settings.color_depth,
+                  sc.render.image_settings.color_mode),
+             rot=tuple(cam.rotation_euler), path=sc.render.filepath, adaptive=sc.cycles.use_adaptive_sampling)
+sc.render.use_motion_blur = False
+cam.data.dof.use_dof = False
+sc.render.use_compositing = False
+sc.cycles.use_denoising = False
+sc.cycles.use_adaptive_sampling = False
+sc.render.image_settings.file_format = "OPEN_EXR"
+sc.render.image_settings.color_depth = "32"
+sc.render.image_settings.color_mode = "RGB"
+
+
+def render_linear(name):
+    path = os.path.join(TMP, name + ".exr")
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(path, check_existing=False)
+    w, h = img.size
+    px = np.array(img.pixels[:], np.float32).reshape(h, w, 4)[..., :3]
+    bpy.data.images.remove(img)
+    return px
+
+
+# ---------------------------------------------------------------- 1) horizon sky colour
+meshes = [o for o in sc.objects if o.type == "MESH" and not o.hide_render]
+for o in meshes:
+    o.hide_render = True
+from bpy_extras import anim_utils  # noqa: E402
+_ad = cam.animation_data
+rot_curves = [fc for fc in anim_utils.action_get_channelbag_for_slot(_ad.action, _ad.action_slot).fcurves
+              if fc.data_path == "rotation_euler"] if _ad and _ad.action else []
+for fc in rot_curves:                                          # the camera is keyed: hold it level here
+    fc.mute = True
+cam.rotation_euler = (math.radians(90.0), 0.0, 0.0)          # level, so rows map to elevation
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 160, 90, 100
+sc.cycles.samples = 4
+fog = []
+for t, f in zip(times, frames):
+    sc.frame_set(f)
+    half_v = math.atan(10.125 / cam.data.lens)                 # the lens is keyed (the end zooms in)
+    px = render_linear("sky")
+    h = px.shape[0]
+    el = np.degrees(np.arctan(((np.arange(h) + 0.5) - h / 2) / (h / 2) * math.tan(half_v)))
+    rows = (el > 1.0) & (el < 5.0)                             # image rows run bottom-up
+    fog.append(px[rows].reshape(-1, 3).mean(0))
+fog = np.array(fog)
+for o in meshes:
+    o.hide_render = False
+for fc in rot_curves:
+    fc.mute = False
+cam.rotation_euler = saved["rot"]
+print(f"[calib] sky sampled in {time.time() - t0:.0f}s", flush=True)
+
+fog_group = bpy.data.node_groups["AerialFog"]
+all_t = np.arange(T.FRAMES + 1) / T.FPS
+fog_frames = np.stack([np.interp(all_t, times, fog[:, k]) for k in range(3)], -1) * 0.92
+
+
+def rekey(idb, path, index, vals):
+    ad = idb.animation_data
+    from bpy_extras import anim_utils
+    cb = anim_utils.action_ensure_channelbag_for_slot(ad.action, ad.action_slot)
+    fc = cb.fcurves.find(path, index=index)
+    if fc is None:
+        fc = cb.fcurves.new(path, index=index)
+    else:
+        fc.keyframe_points.clear()
+    n = len(vals)
+    co = np.empty(2 * n)
+    co[0::2] = np.arange(1, n + 1)
+    co[1::2] = vals
+    fc.keyframe_points.add(n)
+    fc.keyframe_points.foreach_set("co", co)
+    fc.keyframe_points.foreach_set("interpolation", np.ones(n, dtype=np.int32))
+    fc.update()
+
+
+for k in range(3):
+    rekey(fog_group, 'nodes["FogColor"].outputs[0].default_value', k, fog_frames[:, k])
+
+# ---------------------------------------------------------------- 2) exposure probes
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 192, 108, 100
+sc.cycles.samples = 12
+yy, xx = np.mgrid[0:108, 0:192]
+wgt = np.exp(-(((xx + 0.5) / 192 - 0.45) ** 2 + ((yy + 0.5) / 108 - 0.5) ** 2) / (2 * 0.3 ** 2))
+lum_avg = []
+for t, f in zip(times, frames):
+    sc.frame_set(f)
+    px = render_linear("probe")
+    lum = np.clip(px @ np.array([0.2126, 0.7152, 0.0722]), 1e-4, 6.0)
+    lum_avg.append(float(np.exp((np.log(lum) * wgt).sum() / wgt.sum())))
+lum_avg = np.array(lum_avg)
+print(f"[calib] probes done in {time.time() - t0:.0f}s", flush=True)
+
+target = np.interp(times, KEY_T, KEY_V)
+ev = np.log2(target / lum_avg)
+# a trunk passing the lens is one dark probe: a running median keeps it from pumping the exposure
+ev = np.array([np.median(ev[max(0, i - 1):i + 2]) for i in range(len(ev))])
+# smooth like a real eye: gaussian over ~0.6 s, then clamp the rate of change
+sig = 0.6 / STEP
+k = np.exp(-0.5 * (np.arange(-6, 7) / sig) ** 2)
+k /= k.sum()
+pad = np.pad(ev, 6, mode="edge")
+ev_s = np.convolve(pad, k, mode="valid")
+ev_s = np.minimum(ev_s, EV_MAX)
+ev_frames = np.interp(all_t, times, ev_s)
+rekey(sc, "view_settings.exposure", 0, ev_frames)
+
+# fill light: energy = wanted on-screen irradiance * 4 pi d^2 / 2^exposure, so it stays a gentle
+# lift by day and in the dark grove (where the exposure is high) and a clear key at night
+fill = bpy.data.objects.get("SnowBounce")
+if fill is not None:
+    TR = T.Track()
+    d2 = np.array([sum((a - b) ** 2 for a, b in zip(T.fill_pos(t, TR), T.chest(t, TR))) for t in all_t])
+    screen = np.interp(all_t, *zip(*T.FILL_SCREEN))
+    fill_energy = screen * 4 * math.pi * d2 / 2 ** ev_frames
+    rekey(fill.data, "energy", 0, fill_energy)
+    print("[calib] fill energy (W) at t=0,10,30,45,50,55,60:",
+          [round(float(fill_energy[int(t * T.FPS)]), 1) for t in (0, 10, 30, 45, 50, 55, 60)], flush=True)
+
+# restore render settings
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = saved["res"]
+sc.cycles.samples = saved["samples"]
+sc.render.use_motion_blur = saved["mblur"]
+cam.data.dof.use_dof = saved["dof"]
+sc.render.use_compositing = saved["comp"]
+sc.cycles.use_denoising = saved["denoise"]
+sc.cycles.use_adaptive_sampling = saved["adaptive"]
+(sc.render.image_settings.file_format, sc.render.image_settings.color_depth,
+ sc.render.image_settings.color_mode) = saved["fmt"]
+sc.render.filepath = saved["path"]
+sc.frame_set(1)
+bpy.ops.wm.save_mainfile(compress=True)
+
+report = [dict(t=float(t), lum=float(l), ev=float(e), fog=[round(float(c), 4) for c in fc])
+          for t, l, e, fc in zip(times, lum_avg, ev_s, fog)]
+with open(os.path.join(ROOT, "out", "calibration.json"), "w") as fh:
+    json.dump(report, fh, indent=1)
+for r in report[::2]:
+    print(f"[calib] t={r['t']:5.2f}  lum={r['lum']:.4f}  ev={r['ev']:+.2f}  fog={r['fog']}")
+print(f"[calib] done in {time.time() - t0:.0f}s", flush=True)
