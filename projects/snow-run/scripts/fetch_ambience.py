@@ -1,8 +1,8 @@
-"""Download the field recordings used for the wind beds into assets/ambience/.
+"""Download the field recordings used for the wind beds and the ice slide into assets/ambience/.
 
 Only sounds whose Freesound page shows the CC0 licence are used: each page is checked
 before its preview is downloaded, and the check is written to assets/ambience/sources.json
-(build_sound.py copies it into CREDITS.txt). The files are Freesound's HQ previews.
+(make_audio.py copies it into CREDITS.txt). The files are Freesound's HQ previews.
 They are not committed (assets/ambience/ is in .gitignore): run this once per checkout.
 
     python3 scripts/fetch_ambience.py
@@ -18,6 +18,10 @@ SOUNDS = [
     dict(id=717552, user="TRP", preview="717552_97550", key="tree_wind",
          title="220328 Wind in trees, med gusts, winter, dry leaves, branches only, EM272st, Toronto",
          role="wind in the spruce grove"),
+    dict(id=488508, user="03Thib", preview="488508_9195864", key="boot_slide",
+         title="slide.wav (human sliding on ice with boots)", role="his boots hitting the frozen pond"),
+    dict(id=420392, user="Magdaadga", preview="420392_8376753", key="long_slides",
+         title="Sliding on a frozen asphalt road.wav", role="the long glide across the pond"),
 ]
 
 

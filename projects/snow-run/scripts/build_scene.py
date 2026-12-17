@@ -16,7 +16,7 @@ import time
 import bpy
 import numpy as np
 from bpy_extras import anim_utils
-from mathutils import Vector, Quaternion
+from mathutils import Matrix, Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -238,8 +238,37 @@ def block_mat(name, tex, rough=0.85, spec=0.35, tint=None, alpha=False, transluc
     return m
 
 
+def ice_mat(name="ice", see_through=0.8):
+    """Pond ice: the vanilla ice texture over dark water (its alpha, scaled, says how much of the
+    ice colour covers the water), with a clear glossy coat so it mirrors the sky, the spikes and him."""
+    m, N, L = new_mat(name)
+    tx = N.new("ShaderNodeTexImage"); tx.image = image("ice")
+    tx.interpolation = "Closest"; tx.extension = "EXTEND"
+    water = N.new("ShaderNodeRGB"); water.name = "Water"; water.outputs[0].default_value = (0.025, 0.07, 0.13, 1)
+    fac = N.new("ShaderNodeMath"); fac.operation = "MULTIPLY"; fac.inputs[1].default_value = see_through
+    L.new(tx.outputs["Alpha"], fac.inputs[0])
+    mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"
+    L.new(fac.outputs[0], mx.inputs["Factor"])
+    L.new(water.outputs[0], mx.inputs["A"]); L.new(tx.outputs["Color"], mx.inputs["B"])
+    b = N.new("ShaderNodeBsdfPrincipled")
+    L.new(mx.outputs["Result"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.35
+    b.inputs["Specular IOR Level"].default_value = 0.5
+    b.inputs["IOR"].default_value = 1.31
+    b.inputs["Coat Weight"].default_value = 1.0
+    b.inputs["Coat Roughness"].default_value = 0.035
+    b.inputs["Coat IOR"].default_value = 1.31
+    g = N.new("ShaderNodeGroup"); g.node_tree = FOG
+    L.new(b.outputs[0], g.inputs[0])
+    o = N.new("ShaderNodeOutputMaterial"); L.new(g.outputs[0], o.inputs["Surface"])
+    return m
+
+
 LEAF_TINT = (0x61 / 255, 0x99 / 255, 0x61 / 255)   # vanilla spruce foliage colour
 MATS = {
+    "ice": ice_mat(),
+    # snow pressed down in a footprint: a touch greyer and bluer than fresh snow
+    "snow_pressed": block_mat("snow_pressed", "snow", rough=0.6, spec=0.4, tint=(0.66, 0.75, 0.90)),
     "snow": block_mat("snow", "snow", rough=0.55, spec=0.45),
     "grass_block_snow": block_mat("grass_block_snow", "grass_block_snow", rough=0.9),
     "dirt": block_mat("dirt", "dirt", rough=0.95, spec=0.2),
@@ -256,8 +285,10 @@ MATS = {
 }
 
 # block id -> (top, side, bottom) textures
-SNOW, GRASS_SNOW, DIRT, STONE, POWDER, PACKED_ICE, BLUE_ICE, LOG, LEAVES, SNOW_LAYER, COARSE, GRAVEL = range(12)
+SNOW, GRASS_SNOW, DIRT, STONE, POWDER, PACKED_ICE, BLUE_ICE, LOG, LEAVES, SNOW_LAYER, COARSE, GRAVEL, ICE, LOG_Y = range(14)
 FACES = {
+    LOG_Y: ("spruce_log", "spruce_log", "spruce_log"),   # a log lying along y (faces chosen in the face loop)
+    ICE: ("ice", "ice", "ice"),
     SNOW: ("snow", "snow", "snow"),
     GRASS_SNOW: ("snow", "grass_block_snow", "dirt"),
     DIRT: ("dirt", "dirt", "dirt"),
@@ -284,6 +315,7 @@ DIRS = {
 }
 DIRS = {k: np.array(v, float) for k, v in DIRS.items()}
 QUAD_UV = np.array([(0, 0), (1, 0), (1, 1), (0, 1)], float)
+QUAD_UV_ROT = np.array([(0, 1), (0, 0), (1, 0), (1, 1)], float)
 
 
 class FaceSink:
@@ -293,13 +325,14 @@ class FaceSink:
         self.verts = {}
         self.uvs = {}
 
-    def add(self, tex, pos, d, zscale=1.0):
-        """pos: (N,3) cell origins; d: direction tuple; zscale<1 makes thin slabs (snow layers)."""
+    def add(self, tex, pos, d, zscale=1.0, rot=False):
+        """pos: (N,3) cell origins; d: direction tuple; zscale<1 makes thin slabs (snow layers);
+        rot turns the texture a quarter turn (bark of a log lying on its side)."""
         pos = np.asarray(pos, float).reshape(-1, 3)
         if len(pos) == 0:
             return
         q = DIRS[d].copy()
-        uv = np.repeat(QUAD_UV[None], len(pos), 0)
+        uv = np.repeat((QUAD_UV_ROT if rot else QUAD_UV)[None], len(pos), 0)
         if zscale != 1.0:
             q[:, 2] *= zscale
             if d[2] == 0:
@@ -423,6 +456,22 @@ SUB[(biome == 2) | far] = SNOW
 FIRE_C = T.fire_centre(TRACK)
 FIRE_CELL = (int(math.floor(FIRE_C[0])), int(math.floor(FIRE_C[1])))
 TOP[FIRE_CELL[0] - XMIN, FIRE_CELL[1] - YMIN] = COARSE
+
+# he never steps into powder snow (in the game he would sink and freeze): his own row is plain snow
+TOP[:, 0 - YMIN][TOP[:, 0 - YMIN] == POWDER] = SNOW
+
+# the frozen pond he glides over (ice spikes): flush ice blocks across the path. On his row it
+# starts where his last running step lands on it and ends where he runs on again.
+POND_X0 = int(round(TRACK.x_at(T.GLIDE[0] - 0.20)))
+POND_X1 = int(round(TRACK.x_at(T.GLIDE[1] + 0.07)))
+POND_C = (0.5 * (POND_X0 + POND_X1), 1.0)
+POND_RX = 0.5 * (POND_X1 - POND_X0) + 0.22
+d_pond = ((GX - POND_C[0]) / POND_RX) ** 2 + ((GY - POND_C[1]) / 4.0) ** 2 \
+    + 0.35 * Perlin(61)(GX / 2.7, GY / 2.7) * sstep(1.5, 2.5, np.abs(GY - 0.5))   # ragged shore, not on his row
+POND = (d_pond < 1.0) & (H == 0) & (TOP != COARSE)
+TOP[POND] = ICE
+_row = np.nonzero(POND[:, 0 - YMIN])[0] + XMIN
+log(f"frozen pond: {POND.sum()} blocks; on the path x {_row.min()}..{_row.max() + 1} (glide {T.GLIDE})")
 
 
 def block_at_depth(top, sub, d):
@@ -635,10 +684,45 @@ while gx < 175:
         gy += rnd.randint(4, 6)
     gx += rnd.randint(4, 5)
 
+# the spruce that fell across his path below the grove: a trunk lying along y (rings toward the
+# camera) from its broken stump at the tree line, snow on top. He sprint-jumps it.
+LOG_X = int(math.floor(TRACK.x_at(0.5 * (T.JUMP[0] + T.JUMP[1]))))
+log_len = 0
+for y in range(-1, 8):
+    if height_at(LOG_X, y) != 0 or any((LOG_X + dx, y, z) in VOX for dx in (-1, 0, 1) for z in (0, 1, 2)):
+        break
+    VOX[(LOG_X, y, 0)] = LOG_Y
+    VOX[(LOG_X, y, 1)] = SNOW_LAYER
+    log_len += 1
+stump = (LOG_X, -1 + log_len, height_at(LOG_X, -1 + log_len))
+if log_len >= 5 and stump[:2] not in {(x, y) for (x, y, z) in VOX}:
+    top = max(stump[2], 0)                             # the broken stump it fell from, standing at
+    for z in range(stump[2], top + 1):                 # least a block above the path level even
+        VOX[(stump[0], stump[1], z)] = LOG             # where the ground dips (vanilla fallen tree)
+    VOX[(stump[0], stump[1], top + 1)] = SNOW_LAYER
+    for (x, y, z) in [(LOG_X, -1 + log_len - 1, 0)]:  # the trunk ends a block short of its stump
+        VOX.pop((x, y, z), None); VOX.pop((x, y, z + 1), None)
+log(f"fallen log at x {LOG_X}: {log_len} blocks from y=-1 (jump {T.JUMP}); stump {stump}")
+
 # snow layers on every leaf with open sky above it
 for (x, y, z), b in list(VOX.items()):
     if b == LEAVES and (x, y, z + 1) not in VOX and rnd.random() < 0.9:
         VOX[(x, y, z + 1)] = SNOW_LAYER
+
+# a snow layer (1/8 block) lies on the snowy ground, as on every snowy grass block in the game. His
+# feet sink into it. His own row is built further down at pixel resolution, with footprints.
+# fresh snow lies over the plains and the ice-spike field alike (around the spikes, not on the pond),
+# so its edge is only met where he already sprints, at the snowy slopes
+_lay = np.nonzero(np.isin(TOP, (GRASS_SNOW, SNOW)) & (bx < B_SLOPE - 0.5) & ~far & ~POND & (GY < 60))
+n_layer = 0
+for i, j in zip(*_lay):
+    key = (int(I[i]), int(J[j]), int(H[i, j]))
+    if key not in VOX:
+        VOX[key] = SNOW_LAYER
+        n_layer += 1
+PATH_LAYER = sorted(x for (x, y, z), b in VOX.items() if b == SNOW_LAYER and y == 0 and z == 0)
+PATH_LAYER_SET = set(PATH_LAYER)
+log(f"snow layer: {n_layer} blocks; on his row x {PATH_LAYER[0]}..{PATH_LAYER[-1] + 1}")
 log(f"feature voxels: {len(VOX)}")
 
 
@@ -652,6 +736,8 @@ def solid(x, y, z):
 feat = FaceSink()
 buckets = {}
 for (x, y, z), b in VOX.items():
+    if y == 0 and z == 0 and x in PATH_LAYER_SET:
+        continue                       # his row: built with the footprints
     for d in DIRS:
         nx, ny, nz = x + d[0], y + d[1], z + d[2]
         nb = VOX.get((nx, ny, nz))
@@ -665,16 +751,121 @@ for (x, y, z), b in VOX.items():
             if solid(nx, ny, nz):
                 continue
         face = 0 if d[2] == 1 else (2 if d[2] == -1 else 1)
-        key = (FACES[b][face], d, b == SNOW_LAYER)
+        tex, rot = FACES[b][face], False
+        if b == LOG_Y:                     # rings on its ends, bark grain running along it
+            tex, rot = ("spruce_log_top" if d[1] != 0 else "spruce_log"), d[0] != 0
+        key = (tex, d, b == SNOW_LAYER, rot)
         buckets.setdefault(key, []).append((x, y, z))
-for (tex, d, thin), pos in buckets.items():
-    feat.add(tex, pos, d, zscale=0.125 if thin else 1.0)
+for (tex, d, thin, rot), pos in buckets.items():
+    feat.add(tex, pos, d, zscale=0.125 if thin else 1.0, rot=rot)
 
 WORLD = collection("World")
 terrain_objs = terrain.build("Terrain", WORLD, MATS)
 feat_objs = feat.build("Features", WORLD, MATS)
 log("terrain faces:", sum(len(o.data.polygons) for o in terrain_objs),
     " feature faces:", sum(len(o.data.polygons) for o in feat_objs))
+
+# =============================================================================
+# his row through the plains: the snow layer at pixel resolution, with his footprints.
+# Every print is a hole with pressed-snow walls, covered by a lid of fresh snow that is
+# pushed down when that foot lands, so the prints appear one by one and stay behind.
+# =============================================================================
+PRINT_LEN = 6                        # footprint length along x, in block pixels (the foot is ~4)
+PRINT_DEPTH = 0.115                  # a foot presses the 1/8-block layer almost to the ground (m)
+LAYER = T.SNOW_LAYER_H
+PRINT_ROWS = {0: (4, 8), 1: (8, 12)}  # right foot (camera side) / left foot, block-pixel rows
+
+
+def stance_prints():
+    """(t_press, x_px0, foot) for every planted foot on his snow-layer row. The steps before the
+    clip starts (he walks in from the left) are extrapolated at the opening pace."""
+    v0, f0 = T.speed(0.0), T.stride_freq(T.speed(0.0))
+    st = [(-k / (2 * f0), v0 * (-k / (2 * f0)), 1 - k % 2) for k in range(0, 10)]
+    st += TRACK.stances()
+    out = []
+    for t_mid, x_mid, foot in st:
+        f = T.stride_freq(max(T.speed(max(t_mid, 0.0)), 0.3))
+        t_press = t_mid - 0.25 / f                     # heel strike, a quarter cycle before mid-stance
+        px0 = int(round(x_mid * 16 - PRINT_LEN / 2))
+        cells = {px0 // 16, (px0 + PRINT_LEN - 1) // 16}
+        if all(c in PATH_LAYER_SET for c in cells):
+            out.append((t_press, px0, foot))
+    return out
+
+
+PRINTS = stance_prints()
+
+
+def snow_path():
+    quads = {"snow": ([], []), "snow_pressed": ([], [])}
+
+    def quad(mat, v, uv):
+        quads[mat][0].append(v); quads[mat][1].append(uv)
+
+    hole = {}                                              # (x_px, y_px) -> print index
+    for k, (_, px0, foot) in enumerate(PRINTS):
+        r0, r1 = PRINT_ROWS[foot]
+        for px in range(px0, px0 + PRINT_LEN):
+            for py in range(r0, r1):
+                hole[(px, py)] = k
+    zt = LAYER
+    for cx in PATH_LAYER:
+        if not any((cx * 16 + i, j) in hole for i in range(16) for j in range(16)):
+            quad("snow", [(cx, 0, zt), (cx + 1, 0, zt), (cx + 1, 1, zt), (cx, 1, zt)],
+                 [(0, 0), (1, 0), (1, 1), (0, 1)])
+        else:
+            for i in range(16):
+                for j in range(16):
+                    if (cx * 16 + i, j) in hole:
+                        continue
+                    x0, y0 = cx + i / 16, j / 16
+                    quad("snow", [(x0, y0, zt), (x0 + 1 / 16, y0, zt), (x0 + 1 / 16, y0 + 1 / 16, zt), (x0, y0 + 1 / 16, zt)],
+                         [(i / 16, j / 16), ((i + 1) / 16, j / 16), ((i + 1) / 16, (j + 1) / 16), (i / 16, (j + 1) / 16)])
+        # thin side faces where the row meets ground without a snow layer
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nb = VOX.get((cx + dx, dy, 0))
+            if nb == SNOW_LAYER or (cx + dx in PATH_LAYER_SET and dy == 0) or solid(cx + dx, dy, 0):
+                continue
+            q = DIRS[(dx, dy, 0)].copy(); q[:, 2] *= zt
+            quad("snow", [tuple(p) for p in q + np.array([cx, 0, 0])],
+                 [(0, 0), (1, 0), (1, zt), (0, zt)])
+    # pressed-snow walls of every print (hidden under its lid until the foot lands)
+    zb = zt - PRINT_DEPTH
+    for (_, px0, foot) in PRINTS:
+        r0, r1 = PRINT_ROWS[foot]
+        X0, X1, Y0, Y1 = px0 / 16, (px0 + PRINT_LEN) / 16, r0 / 16, r1 / 16
+        u0, u1, w0, w1 = (px0 % 16) / 16, (px0 % 16 + PRINT_LEN) / 16, r0 / 16, r1 / 16
+        quad("snow_pressed", [(X0, Y0, zb), (X0, Y1, zb), (X0, Y1, zt), (X0, Y0, zt)], [(w0, zb), (w1, zb), (w1, zt), (w0, zt)])
+        quad("snow_pressed", [(X1, Y1, zb), (X1, Y0, zb), (X1, Y0, zt), (X1, Y1, zt)], [(w1, zb), (w0, zb), (w0, zt), (w1, zt)])
+        quad("snow_pressed", [(X1, Y0, zb), (X0, Y0, zb), (X0, Y0, zt), (X1, Y0, zt)], [(u1, zb), (u0, zb), (u0, zt), (u1, zt)])
+        quad("snow_pressed", [(X0, Y1, zb), (X1, Y1, zb), (X1, Y1, zt), (X0, Y1, zt)], [(u0, zb), (u1, zb), (u1, zt), (u0, zt)])
+    objs = []
+    for mat, (vl, ul) in quads.items():
+        if vl:
+            ob = mesh_from_quads("SnowPath_" + mat, np.array(vl, np.float32).reshape(-1, 3),
+                                 np.array(ul, np.float32).reshape(-1, 2), WORLD)
+            ob.data.materials.append(MATS[mat])
+            objs.append(ob)
+    # the lids: fresh snow flush with the surface, pushed down to the print floor at heel strike
+    for k, (t_press, px0, foot) in enumerate(PRINTS):
+        r0, r1 = PRINT_ROWS[foot]
+        vl, ul = [], []
+        for px in range(px0, px0 + PRINT_LEN):
+            for py in range(r0, r1):
+                x0, y0, i = px / 16, py / 16, px % 16
+                vl.append([(x0, y0, zt), (x0 + 1 / 16, y0, zt), (x0 + 1 / 16, y0 + 1 / 16, zt), (x0, y0 + 1 / 16, zt)])
+                ul.append([(i / 16, py / 16), ((i + 1) / 16, py / 16), ((i + 1) / 16, (py + 1) / 16), (i / 16, (py + 1) / 16)])
+        lid = mesh_from_quads(f"PrintLid{k:02d}", np.array(vl, np.float32).reshape(-1, 3),
+                              np.array(ul, np.float32).reshape(-1, 2), WORLD)
+        lid.data.materials.append(MATS["snow"])
+        channel(lid, "location", 2, -PRINT_DEPTH * sstep(t_press - 0.04, t_press + 0.07, TIMES))
+        objs.append(lid)
+    return objs
+
+
+SNOW_PATH = snow_path()
+log(f"his snow row: {len(PATH_LAYER)} blocks, {len(PRINTS)} footprints "
+    f"({sum(1 for p in PRINTS if p[0] < 0)} from before the clip starts)")
 
 # =============================================================================
 # clouds (vanilla cloud map, 12-block cells, 4 thick)
@@ -817,12 +1008,25 @@ def smoother(a, b, x):
     return u * u * u * (u * (u * 6 - 15) + 10)
 
 
+LIFT_SNOW = 0.15          # swing-foot clearance while he wades through the snow layer (m)
+
+
+def layer_under(x):
+    """How much of the ground around x on his row carries the snow layer (0..1, smoothed)."""
+    return sum(1.0 for d in (-0.4, 0.0, 0.4) if math.floor(x + d) in PATH_LAYER_SET) / 3.0
+
+
+def blend(a, b, g):
+    return tuple(p * (1 - g) + q * g for p, q in zip(a, b))
+
+
 def pose(t):
     v = T.speed(t)
     run = ss(3.5, 9.0, v)
     A = min(T.swing_amp(v), 0.92)
     ph = TRACK.phase_at(t)
     s = math.sin(2 * math.pi * ph)
+    c = math.cos(2 * math.pi * ph)
     leg = A * s
     arm = min(A * (1.0 + 0.35 * run), 1.15)
     brake = ss(11.9, 12.7, t) * (1 - ss(13.1, 13.9, t))
@@ -837,11 +1041,20 @@ def pose(t):
     head_w = 90 * (1 - uh)
     body_w = 90 * (1 - ub) + over
     head_yaw = max(-80.0, min(80.0, head_w - body_w))
-    step_l = 0.30 * math.sin(math.pi * min(1, max(0, (t - (T.T_BODY_TURN[0] + 0.05)) / 0.42)))
-    step_r = 0.22 * math.sin(math.pi * min(1, max(0, (t - (T.T_BODY_TURN[0] + 0.40)) / 0.38)))
+    u_l = min(1, max(0, (t - (T.T_BODY_TURN[0] + 0.05)) / 0.42))
+    u_r = min(1, max(0, (t - (T.T_BODY_TURN[0] + 0.40)) / 0.38))
+    step_l = 0.30 * math.sin(math.pi * u_l)
+    step_r = 0.22 * math.sin(math.pi * u_r)
     tilt = 0.07 * ss(15.5, 15.95, t) * (1 - ss(16.35, 16.85, t))
     splay = 0.05 + 0.05 * run + 0.012 * breathe
-    return {
+    # the swinging foot clears the ground: high steps through the snow layer, low ones elsewhere
+    g = T.glide_amount(t)
+    ja = T.jump_amount(t)
+    snow = layer_under(TRACK.x_at(t))
+    lift = (LIFT_SNOW * snow + (0.04 + 0.05 * run) * (1 - snow)) * (1 - max(g, ja)) * min(1.0, v / 0.6)
+    lift_r = lift * max(0.0, c) ** 1.5 + 0.06 * math.sin(math.pi * u_r)
+    lift_l = lift * max(0.0, -c) ** 1.5 + 0.07 * math.sin(math.pi * u_l)
+    out = {
         "root_loc": (TRACK.x_at(t), 0.5, bob + 0.004 * breathe + 0.015 * (step_l + step_r)),
         "root_rot": (0, 0, math.radians(body_w)),
         "torso": (lean, 0, -0.08 * run * s),
@@ -850,7 +1063,54 @@ def pose(t):
         "arm_l": (-arm * s, -splay, 0),
         "leg_r": (-leg - step_r, 0.0, 0),
         "leg_l": (leg - step_l, 0.0, 0),
+        "lift_r": (-2 * PX, 0.0, lift_r),
+        "lift_l": (2 * PX, 0.0, lift_l),
     }
+    if g > 0:
+        # gliding on the ice: right foot ahead, left behind, the far arm reaching forward and the
+        # near arm back for balance, with a wobble on the way in that settles as he finds it
+        tg = max(0.0, t - (T.GLIDE[0] - T.GLIDE_IN))
+        wob = math.sin(2 * math.pi * 1.6 * tg) * math.exp(-1.6 * tg)
+        gl = 0.06 - 0.08 * wob                         # a skater's slight forward lean, rocking at first
+        glide = {
+            "root_loc": (TRACK.x_at(t), 0.5, T.LEG * (math.cos(0.32) - 1)),
+            "root_rot": out["root_rot"],
+            "torso": (gl, 0.0, 0.12),
+            "head": (-gl * 0.85 + 0.08, -0.05 * wob, 0.0),
+            "arm_r": (1.15 + 0.30 * wob, 0.45 + 0.12 * wob, 0),
+            "arm_l": (-1.35 - 0.30 * wob, -0.45 + 0.10 * wob, 0),
+            "leg_r": (-0.32 + 0.06 * wob, 0.0, 0),
+            "leg_l": (0.22 - 0.05 * wob, 0.0, 0),
+            "lift_r": out["lift_r"],
+            "lift_l": out["lift_l"],
+        }
+        out = {k: blend(out[k], glide[k], ss(0.0, 1.0, g)) for k in out}
+    if ja > 0:
+        # the sprint-jump: he pushes off his right foot, so the far (left) leg leads over the log and
+        # the near leg trails; the near arm reaches forward, the far arm swings back
+        a0, a1 = T.JUMP
+        tj = min(1.0, max(0.0, (t - a0) / (a1 - a0)))
+        reach = math.sin(math.pi * tj)
+        leap = {
+            "root_loc": (TRACK.x_at(t), 0.5, 0.0),
+            "root_rot": out["root_rot"],
+            "torso": (0.30 - 0.10 * tj, 0.0, 0.05),
+            "head": (-0.22 + 0.06 * tj, 0.0, 0.0),
+            "arm_r": (-1.15 - 0.20 * reach, 0.30, 0),
+            "arm_l": (0.75 + 0.15 * reach, -0.30, 0),
+            "leg_r": (0.62 - 0.10 * tj, 0.0, 0),
+            "leg_l": (-0.80 - 0.20 * reach, 0.0, 0),
+            "lift_r": (-2 * PX, 0.0, 0.04 * reach),
+            "lift_l": (2 * PX, 0.0, 0.06 * reach),
+        }
+        out = {k: blend(out[k], leap[k], ss(0.0, 1.0, ja)) for k in out}
+    # in the air: a Minecraft jump arc, with a little crouch before take-off and on landing
+    a0, a1 = T.JUMP
+    dip = 0.07 * math.sin(math.pi * min(1, max(0, (t - (a0 - 0.12)) / 0.12))) \
+        + 0.11 * math.sin(math.pi * min(1, max(0, (t - a1) / 0.22)))
+    rx, ry, rz = out["root_loc"]
+    out["root_loc"] = (rx, ry, rz + T.jump_height(t) - dip)
+    return out
 
 
 P = [pose(t) for t in TIMES]
@@ -858,6 +1118,8 @@ channels(ROOT_E, "location", [p["root_loc"] for p in P])
 channels(ROOT_E, "rotation_euler", [p["root_rot"] for p in P])
 for ob, k in [(TORSO, "torso"), (HEAD, "head"), (ARM_R, "arm_r"), (ARM_L, "arm_l"), (LEG_R, "leg_r"), (LEG_L, "leg_l")]:
     channels(ob, "rotation_euler", [p[k] for p in P])
+channels(LEG_R, "location", [p["lift_r"] for p in P])
+channels(LEG_L, "location", [p["lift_l"] for p in P])
 log("player keyed")
 
 # =============================================================================
@@ -1293,6 +1555,26 @@ for (tf, legi) in TRACK.footfalls():
             vel = (v * part_rng.uniform(0.0, 0.35), part_rng.uniform(-0.6, 0.6), part_rng.uniform(1.0, 2.6) * (0.6 + 0.4 * run))
         kick.append((tf, part_rng.uniform(0.35, 0.6), (fx + part_rng.uniform(-0.1, 0.1), fy + part_rng.uniform(-0.08, 0.08), 0.05),
                      vel, part_rng.uniform(0.045, 0.09), [part_rng.uniform(-14, 14) for _ in range(3)], 11.0, 0.0))
+# the sprint-jump: snow thrown back where he pushes off, and a burst where he lands
+for (tj, n, fwd, up, size) in ((T.JUMP[0], 7, (0.0, 0.35), (0.8, 2.0), (0.04, 0.075)),
+                               (T.JUMP[1] + 0.01, 18, (0.45, 1.1), (0.9, 2.7), (0.045, 0.095))):
+    xj, vj = TRACK.x_at(tj), T.speed(tj)
+    for k in range(n):
+        kick.append((tj + part_rng.uniform(0.0, 0.05), part_rng.uniform(0.4, 0.75),
+                     (xj + part_rng.uniform(-0.15, 0.15), 0.5 + part_rng.uniform(-3, 3) * PX, 0.05),
+                     (vj * part_rng.uniform(*fwd), part_rng.uniform(-1.1, 1.1), part_rng.uniform(*up)),
+                     part_rng.uniform(*size), [part_rng.uniform(-14, 14) for _ in range(3)], 11.0, 0.0))
+
+# stepping onto the frozen pond: the snow stuck to his shoes sprays forward and skitters away
+t_on = T.GLIDE[0] - 0.16
+x_on = TRACK.x_at(t_on)
+v_on = T.speed(t_on)
+for k in range(9):
+    fy = 0.5 + (-2 if k % 2 == 0 else 2) * PX
+    kick.append((t_on + part_rng.uniform(-0.02, 0.06), part_rng.uniform(0.45, 0.7),
+                 (x_on + part_rng.uniform(-0.08, 0.12), fy + part_rng.uniform(-0.06, 0.06), 0.04),
+                 (v_on * part_rng.uniform(0.9, 1.25), part_rng.uniform(-0.9, 0.9), part_rng.uniform(0.3, 1.0)),
+                 part_rng.uniform(0.03, 0.055), [part_rng.uniform(-14, 14) for _ in range(3)], 11.0, 0.0))
 KICK_MAT = block_mat("kick_snow", "snow", rough=0.55, spec=0.45, translucent=0.5)
 KICK_OBS = pool("Kick", 90, KICK_MAT)
 for o in KICK_OBS:
@@ -1467,6 +1749,117 @@ channel(lit_mat.node_tree, 'nodes["Frame"].outputs[0].default_value', 0, np.floo
 channel(lit_mat.node_tree, 'nodes["Next"].outputs[0].default_value', 0, (np.floor(TIMES) + 1) % LIT_FRAMES)
 channel(lit_mat.node_tree, 'nodes["Blend"].outputs[0].default_value', 0, TIMES - np.floor(TIMES))
 channel(lit_mat.node_tree, 'nodes["Ember"].outputs[0].default_value', 0, 1.6 * FIRE_FL)
+
+# -----------------------------------------------------------------------------
+# a snow fox asleep by the fire: the vanilla adult fox (AdultFoxModel / FoxModel in
+# 26.4) in its sleeping pose with the fox_snow_sleep texture, built the way the game
+# builds a ModelPart (pixel units, y down, cube UVs) and placed the way the entity
+# renderer places it.  Grove is fox country; the only motion is the game's own slow
+# sleeping head roll, cos(ageInTicks * 0.027) / 22.
+# -----------------------------------------------------------------------------
+def mc_cube(origin, size, uv, tex):
+    """A ModelPart cube as 6 quads, vertex and UV order as in the game (pixels, y down)."""
+    (x0, y0, z0), (dx, dy, dz), (u, v), (tw, th) = origin, size, uv, tex
+    x1, y1, z1 = x0 + dx, y0 + dy, z0 + dz
+    v7, v0, v1, v2 = (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)
+    v3, v4, v5, v6 = (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)
+    f4, f5, f6, f7 = u, u + dz, u + dz + dx, u + dz + 2 * dx
+    f8, f9 = u + 2 * dz + dx, u + 2 * dz + 2 * dx
+    f10, f11, f12 = v, v + dz, v + dz + dy
+    faces = [((v4, v3, v7, v0), (f5, f10, f6, f11)), ((v1, v2, v6, v5), (f6, f11, f7, f10)),
+             ((v7, v3, v6, v2), (f4, f11, f5, f12)), ((v0, v7, v2, v1), (f5, f11, f6, f12)),
+             ((v4, v0, v1, v5), (f6, f11, f8, f12)), ((v3, v4, v5, v6), (f8, f11, f9, f12))]
+    P, UV = [], []
+    for q, (a, b, c, d) in faces:
+        e = 0.02                                         # stay inside the texels (Closest sampling)
+        a1, c1 = (a + e, c - e) if c > a else (a - e, c + e)
+        b1, d1 = (b + e, d - e) if d > b else (b - e, d + e)
+        P += q
+        UV += [(c1 / tw, 1 - b1 / th), (a1 / tw, 1 - b1 / th), (a1 / tw, 1 - d1 / th), (c1 / tw, 1 - d1 / th)]
+    return np.array(P, np.float64) / 16.0, np.array(UV, np.float64)
+
+
+def rot_zyx(xr, yr, zr):
+    """ModelPart rotation: Quaternionf.rotationZYX(z, y, x), i.e. Rz @ Ry @ Rx."""
+    cx, sx, cy, sy, cz, sz = math.cos(xr), math.sin(xr), math.cos(yr), math.sin(yr), math.cos(zr), math.sin(zr)
+    Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    Ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    Rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    return Rz @ Ry @ Rx
+
+
+def mc_pose(pivot, xr=0.0, yr=0.0, zr=0.0):
+    M = np.eye(4)
+    M[:3, :3] = rot_zyx(xr, yr, zr)
+    M[:3, 3] = np.asarray(pivot, np.float64) / 16.0
+    return M
+
+
+def apply(M, P):
+    return P @ M[:3, :3].T + M[:3, 3]
+
+
+FOX_TEX = (48, 32)
+fox_img = image("fox_snow_sleep")
+fox_mat, N, L = new_mat("FoxFur")
+tx = N.new("ShaderNodeTexImage"); tx.image = fox_img; tx.interpolation = "Closest"; tx.extension = "EXTEND"
+b = N.new("ShaderNodeBsdfPrincipled")
+L.new(tx.outputs["Color"], b.inputs["Base Color"]); L.new(tx.outputs["Alpha"], b.inputs["Alpha"])
+b.inputs["Roughness"].default_value = 0.9
+b.inputs["Specular IOR Level"].default_value = 0.25
+b.inputs["Sheen Weight"].default_value = 0.35            # soft fur rim in the firelight
+b.inputs["Sheen Roughness"].default_value = 0.6
+o = N.new("ShaderNodeOutputMaterial"); L.new(b.outputs[0], o.inputs["Surface"])
+
+# AdultFoxModel.createBodyLayer + setSleepingPose (legs are hidden while it sleeps)
+FOX_BODY = mc_pose((0.0, 16.0 + 5.0, -6.0), xr=math.pi / 2, zr=-math.pi / 2)
+FOX_TAIL = FOX_BODY @ mc_pose((-4.0, 15.0, -1.0), xr=-2.6179938)
+FOX_HEAD_PIVOT = (-1.0 + 2.0, 16.5 + 2.99, -3.0)
+FOX_HEAD_YAW = -2.0943952
+body_v, body_t = mc_cube((-3.0, 3.999, -3.5), (6, 11, 6), (24, 15), FOX_TEX)
+tail_v, tail_t = mc_cube((2.0, 0.0, -1.0), (4, 9, 5), (30, 0), FOX_TEX)
+head_parts = [mc_cube((-3.0, -2.0, -5.0), (8, 6, 6), (1, 5), FOX_TEX),       # head
+              mc_cube((-3.0, -4.0, -4.0), (2, 2, 1), (8, 1), FOX_TEX),       # right ear
+              mc_cube((3.0, -4.0, -4.0), (2, 2, 1), (15, 1), FOX_TEX),       # left ear
+              mc_cube((-1.0, 2.01, -8.0), (4, 2, 3), (6, 18), FOX_TEX)]      # nose
+head_v = np.concatenate([p for p, _ in head_parts]); head_t = np.concatenate([t for _, t in head_parts])
+
+
+def fox_entity(pos_bl, yaw_deg):
+    """Entity matrix: game world from model space, then Blender (z up) from the game world."""
+    S = np.diag([-1.0, -1.0, 1.0, 1.0])
+    Tm = np.eye(4); Tm[1, 3] = -1.501
+    a = math.radians(180.0 - yaw_deg)
+    Ry = np.eye(4); Ry[:3, :3] = [[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]
+    B = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]], np.float64)
+    Tw = np.eye(4); Tw[:3, 3] = (pos_bl[0], pos_bl[2], -pos_bl[1])        # Blender -> game coords
+    return B @ Tw @ Ry @ S @ Tm
+
+
+FOX_YAW = 90.0           # nose toward the fire (game west = Blender -x)
+FOX_C = T.fox_spot(TRACK)
+E0 = fox_entity((0.0, 0.0, 0.0), FOX_YAW)
+rest = np.concatenate([apply(E0 @ FOX_BODY, body_v), apply(E0 @ FOX_TAIL, tail_v),
+                       apply(E0 @ mc_pose(FOX_HEAD_PIVOT, yr=FOX_HEAD_YAW), head_v)])
+lo, hi = rest.min(0), rest.max(0)
+FOX_POS = (FOX_C[0] - 0.5 * (lo[0] + hi[0]), FOX_C[1] - 0.5 * (lo[1] + hi[1]), -lo[2])
+E = fox_entity(FOX_POS, FOX_YAW)
+fox_body = mesh_from_quads("FoxBody", np.concatenate([apply(E @ FOX_BODY, body_v), apply(E @ FOX_TAIL, tail_v)]).astype(np.float32),
+                           np.concatenate([body_t, tail_t]).astype(np.float32), WORLD)
+fox_head = mesh_from_quads("FoxHead", head_v.astype(np.float32), head_t.astype(np.float32), WORLD)
+for ob in (fox_body, fox_head):
+    ob.data.materials.append(fox_mat)
+fox_head.matrix_world = Matrix((E @ mc_pose(FOX_HEAD_PIVOT, yr=FOX_HEAD_YAW)).tolist())
+age = 20.0 * TIMES + 2400.0                                # ageInTicks: it has been asleep a while
+roll = np.cos(age * 0.027) / 22.0
+head_m = [E @ mc_pose(FOX_HEAD_PIVOT, yr=FOX_HEAD_YAW, zr=r) for r in roll]
+fox_head.rotation_mode = "QUATERNION"
+hq = np.array([list(Matrix(m.tolist()).to_quaternion()) for m in head_m])
+hq[np.cumprod(np.sign(np.r_[1.0, np.sum(hq[1:] * hq[:-1], 1)])) < 0] *= -1     # one hemisphere: no flips
+channels(fox_head, "rotation_quaternion", hq)
+channels(fox_head, "location", np.array([m[:3, 3] for m in head_m]))
+log(f"snow fox asleep at ({FOX_C[0]:.2f}, {FOX_C[1]:.2f}), {hi[0] - lo[0]:.2f} x {hi[1] - lo[1]:.2f} x "
+    f"{hi[2] - lo[2]:.2f} m, head roll {math.degrees(roll.min()):.1f}..{math.degrees(roll.max()):.1f} deg")
 
 
 def sprite_quad(name, img, mat_fn):

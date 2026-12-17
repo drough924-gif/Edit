@@ -1,5 +1,6 @@
 """Download the official Minecraft client from Mojang and extract the textures,
-the campfire model and the few game sounds this scene uses into assets/mc/.
+the campfire model, the sleeping snow fox and the few game sounds this scene uses
+into assets/mc/.
 
 These files belong to Mojang, so they are not committed to the repo
 (assets/mc/ is in .gitignore). Run this once in any fresh checkout:
@@ -20,11 +21,13 @@ WANT = [
     "environment/celestial/sun.png", "environment/celestial/moon/full_moon.png",
     "environment/clouds.png",
     "block/campfire_fire.png", "block/campfire_log.png", "block/campfire_log_lit.png",
-    "particle/lava.png",
+    "particle/lava.png", "entity/fox/fox_snow_sleep.png",
 ] + [f"particle/big_smoke_{i}.png" for i in range(12)]
 MODELS = ["block/template_campfire.json"]
 SOUNDS = ([f"step/snow{i}.ogg" for i in range(1, 5)] + [f"block/powder_snow/step{i}.ogg" for i in range(1, 11)]
-          + [f"block/campfire/crackle{i}.ogg" for i in range(1, 7)])
+          + [f"step/stone{i}.ogg" for i in range(1, 7)]           # ice uses the glass sound group: stone steps
+          + [f"block/campfire/crackle{i}.ogg" for i in range(1, 7)]
+          + [f"mob/fox/sleep{i}.ogg" for i in range(1, 6)])
 
 
 def get(url):

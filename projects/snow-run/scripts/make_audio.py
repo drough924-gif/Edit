@@ -3,11 +3,15 @@
 Everything is timed from timeline.py, the same source the picture is keyed from:
 - footsteps: vanilla snow steps on every footfall of his gait, heavier as he speeds up;
   powder-snow swish while he brakes, a planted last step, two soft steps as he turns to us
+- the frozen pond: his first foot lands with the game's ice (stone) step, then his boots hiss
+  across the ice (CC0 recordings of boots sliding on ice) until he runs on
+- the sprint-jump over the fallen spruce: push-off, silence in the air, a heavy landing
 - wind (CC0 field recordings): wind over the open snow, plus a brighter rush that swells
   with his speed because the camera runs alongside him; wind in the spruces once he is in
   the grove; a quiet breeze at night
 - campfire: vanilla crackles at random like in the game, fading in and panning as the
   camera comes closer to the fire
+- the snow fox asleep by the fire: one soft vanilla fox snore once he has turned to us
 
 Writes out/audio/soundtrack.wav (48 kHz stereo, measured to -16 LUFS integrated with true
 peak at or below -1 dBTP), out/audio/SOUND.md (what plays when, and the measurements) and
@@ -124,7 +128,7 @@ def cam_x(t):
 
 
 notes = []
-bus = {k: np.zeros((N, 2), np.float32) for k in ("steps", "wind", "fire")}
+bus = {k: np.zeros((N, 2), np.float32) for k in ("steps", "wind", "fire", "fox")}
 t_s = np.arange(N) / SR
 
 # ------------------------------------------------------------------ footsteps
@@ -155,6 +159,38 @@ for tt, p in zip(turn_steps, (0.96, 1.02)):
     place(bus["steps"], repitch(snow[rng.integers(4)], p), tt, db(-24.0), -0.05)
 notes.append(f"planted step at {T.T_STOP:.2f} s; two soft turning steps at "
              f"{turn_steps[0]:.2f} s and {turn_steps[1]:.2f} s")
+
+# ------------------------------------------------------------------ the frozen pond
+# Ice is in the game's glass sound group, whose footsteps are the stone steps: his first foot
+# lands on the ice with a stone step, the other joins it, then his boots hiss across the pond
+# (two CC0 recordings of boots sliding on ice) until he runs on into the snow.
+stone = [load(os.path.join(MC, f"step_stone{i}.ogg")) for i in range(1, 7)]
+t_on = T.GLIDE[0] - 0.16                     # heel strike on the ice (as build_scene.py's spray)
+t_off = T.GLIDE[1] + 0.14                    # his feet are running again
+pan_g = -T.CAM_LEAD / T.CAM_DIST
+place(bus["steps"], repitch(stone[1], 1.0), t_on, db(-19.0), pan_g - 0.01)
+place(bus["steps"], repitch(stone[4], 1.06), t_on + 0.10, db(-25.0), pan_g + 0.01)
+boot = load(os.path.join(AMB, "boot_slide.mp3"))
+place(bus["steps"], boot, t_on + 0.02, db(-27.0), pan_g)
+glide_len = t_off - t_on
+long_sl = load(os.path.join(AMB, "long_slides.mp3"), af="highpass=f=120,lowpass=f=6000", start=40.30,
+               dur=glide_len + 0.1)
+tg = np.arange(len(long_sl)) / SR
+shape = np.clip(tg / 0.18, 0, 1) * np.clip((glide_len - tg) / 0.30, 0, 1)
+place(bus["steps"], long_sl * shape[:, None].astype(np.float32), t_on + 0.06, db(-24.0), pan_g)
+notes.append(f"frozen pond: stone (ice) steps at {t_on:.2f} s, boots sliding on ice {t_on:.2f}-{t_off:.2f} s "
+             "(CC0 recordings, the long one low-passed at 6 kHz to soften its grit)")
+
+# ------------------------------------------------------------------ the sprint-jump
+# a hard push-off step, silence in the air, then he lands in the snow: a heavy step with a
+# powder burst, and his second foot a moment later
+pan_j = -T.CAM_LEAD / T.CAM_DIST
+place(bus["steps"], repitch(snow[1], 0.95), T.JUMP[0] - 0.01, db(-12.0), pan_j)
+place(bus["steps"], repitch(snow[3], 0.86), T.JUMP[1], db(-9.0), pan_j)
+place(bus["steps"], repitch(powder[5], 0.9), T.JUMP[1] + 0.01, db(-14.0), pan_j)
+place(bus["steps"], repitch(snow[0], 0.97), T.JUMP[1] + 0.09, db(-15.0), pan_j)
+notes.append(f"sprint-jump over the fallen spruce: push-off step at {T.JUMP[0]:.2f} s, landing "
+             f"(heavy snow step + powder burst + second foot) at {T.JUMP[1]:.2f} s")
 
 # ------------------------------------------------------------------ wind
 sources = json.load(open(os.path.join(AMB, "sources.json")))
@@ -188,8 +224,21 @@ while t < T.DURATION:
 notes.append(f"{n_crackles} vanilla campfire crackles (volume 0.5-1.5, pitch 0.6-1.3 as in the game), "
              "faded in by distance (silent beyond 26 m) and panned by where the fire is in frame")
 
+# ------------------------------------------------------------------ the sleeping fox
+FOX = T.fox_spot(TRACK)      # the same spot build_scene.py lays it down on
+fox_pan = control(lambda t: 0.75 * (FOX[0] - cam_x(t)) / math.hypot(FOX[0] - cam_x(t), FOX[1] - CAM_Y))
+T_SNORE = T.T_BODY_TURN[1] + 0.05
+snore = repitch(load(os.path.join(MC, "mob_fox_sleep1.ogg")), 1.02)
+i0 = int(round(T_SNORE * SR))
+idx = np.clip(np.arange(i0, i0 + len(snore)), 0, N - 1)
+# the game plays entity.fox.sleep at volume 0.8 next to the crackles' 0.5-1.5: kept at that balance, a
+# soft breath under the fire
+place(bus["fox"], snore, T_SNORE, db(-9.0) * 0.8 * fire_gain[idx], fox_pan[idx])
+notes.append(f"the sleeping snow fox: one vanilla fox snore (mob/fox/sleep1) at {T_SNORE:.2f} s, right after he "
+             "has turned to us, panned to where the fox lies, at its in-game level next to the crackles")
+
 # ------------------------------------------------------------------ mix, loudness
-mix = bus["steps"] + bus["wind"] + bus["fire"]
+mix = bus["steps"] + bus["wind"] + bus["fire"] + bus["fox"]
 fade_in = np.clip(t_s / 0.4, 0, 1) ** 2
 fade_out = np.clip((T.DURATION - t_s) / 1.2, 0, 1) ** 1.5
 mix *= (fade_in * fade_out)[:, None]
@@ -240,7 +289,7 @@ with open(os.path.join(OUT, "SOUND.md"), "w") as fh:
              "Measure again on the exported MP4.\n")
 with open(os.path.join(OUT, "CREDITS.txt"), "w") as fh:
     fh.write("Sound credits\n\n")
-    fh.write("Footsteps and campfire crackles: Minecraft game sounds (Mojang Studios), used under the "
+    fh.write("Footsteps, campfire crackles and the fox snore: Minecraft game sounds (Mojang Studios), used under the "
              "Minecraft Usage Guidelines.\n\n")
     for s in sources:
         fh.write(f'"{s["title"]}" by {s["user"]} via Freesound ({s["license"]}, checked {s["checked"]}; '

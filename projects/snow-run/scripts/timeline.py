@@ -33,11 +33,58 @@ FRAME_TOP_EL = math.degrees(math.atan(10.125 / LENS)) - CAM_TILT   # elevation o
 
 FIRE_AHEAD = 1.4     # the campfire waits this far ahead of where he stops (m), one block toward the camera
 
+# --- what each biome does to him ------------------------------------------------
+# snowy plains: a vanilla snow layer (1/8 block) covers the ground; his feet sink into it and
+#   leave footprints. ice spikes: a frozen pond crosses the path; he steps onto it and glides
+#   across with his legs still and his arms out for balance (the gait phase stops), then runs on.
+SNOW_LAYER_H = 0.125
+GLIDE = (5.82, 6.80)        # gliding over the ice, fully in the glide pose between these times
+GLIDE_IN, GLIDE_OUT = 0.12, 0.22
+
+
+def glide_amount(t):
+    """0 = running, 1 = gliding on the ice (legs still)."""
+    a, b = GLIDE
+    return smoothstep(a - GLIDE_IN, a, t) * (1 - smoothstep(b, b + GLIDE_OUT, t))
+
+
+# snowy slopes: a spruce has fallen across the path below the grove; he sprint-jumps it like a
+# player does (a quick, high Minecraft jump), landing in the snow on the other side
+JUMP = (10.00, 10.58)       # take-off and landing
+JUMP_H = 1.15               # apex height of his feet (m); the log is one block high
+
+
+def jump_height(t):
+    a, b = JUMP
+    if t <= a or t >= b:
+        return 0.0
+    u = (t - a) / (b - a)
+    return 4 * JUMP_H * u * (1 - u)
+
+
+def jump_amount(t):
+    """0 = running, 1 = in the leap pose."""
+    a, b = JUMP
+    return smoothstep(a - 0.10, a + 0.08, t) * (1 - smoothstep(b - 0.06, b + 0.14, t))
+
+
+def freeze_amount(t):
+    """How much the running gait is paused (gliding or in the air)."""
+    return max(glide_amount(t), jump_amount(t))
+
 
 def fire_centre(track):
     """Centre of the campfire block he runs to: ahead of his stop, so he arrives at it."""
     x_end = track.x_at(DURATION)
     return (math.floor(x_end + FIRE_AHEAD) + 0.5, -0.5)
+
+
+FOX_FROM_FIRE = (1.40, 0.15)   # the snow fox asleep by the campfire: its middle, from the fire's centre (m)
+
+
+def fox_spot(track):
+    fx, fy = fire_centre(track)
+    return (fx + FOX_FROM_FIRE[0], fy + FOX_FROM_FIRE[1])
 
 
 def smoothstep(a, b, x):
@@ -82,7 +129,7 @@ class Track:
             t = i * dt
             v = speed(t + dt / 2)
             self.x[i + 1] = self.x[i] + v * dt
-            self.phase[i + 1] = self.phase[i] + stride_freq(v) * dt
+            self.phase[i + 1] = self.phase[i] + stride_freq(v) * (1 - freeze_amount(t + dt / 2)) * dt
         self.n = n
 
     def _lerp(self, arr, t):
@@ -102,9 +149,14 @@ class Track:
         out = []
         for i in range(self.n):
             a, b = self.phase[i] * 2, self.phase[i + 1] * 2
-            if math.floor(b) > math.floor(a) and speed(i * self.dt) > 0.05:
+            if math.floor(b) > math.floor(a) and speed(i * self.dt) > 0.05 and freeze_amount(i * self.dt) < 0.5:
                 out.append((i * self.dt, int(math.floor(b)) % 2))  # (time, 0=right 1=left)
         return out
+
+    def stances(self):
+        """Footprints: for every footfall the OTHER foot is planted, centred under the hip.
+        Returns (t_mid, x, foot) with foot 0 = right (camera side), 1 = left."""
+        return [(t, self.x_at(t), 1 - legi) for t, legi in self.footfalls()]
 
 
 # --- sky path ------------------------------------------------------------
